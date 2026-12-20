@@ -15,446 +15,62 @@ import {
   Image
 } from "react-native";
 
+import {
+  ALL_ZONES,
+  markets,
+  currencies,
+  ZERO_DECIMAL,
+  MAX_PRICE,
+  MAX_FEE,
+  MAX_QTY,
+  EMAIL_RE,
+  isPhone,
+  burundiProvinces,
+  categories,
+  periods,
+  deliveryZones,
+  docTypes,
+  DAYS,
+  homeActions,
+  features,
+  howItWorks,
+  SELLER_TABS,
+  BACK_TARGET,
+  newVerification,
+  uid,
+  seed,
+  seedProducts,
+  money,
+  totalsLabel,
+  parseAmount,
+  formatTime,
+  stepsFor,
+  orderHasDelivery,
+  isClosedStatus,
+  orderTotalLabel,
+  availableModes
+} from "./data";
+import {
+  Btn,
+  Input,
+  PageHeader,
+  Chips,
+  ProductCard,
+  ManageCard,
+  OrderTimeline,
+  DeliveryInfo,
+  Metric,
+  BarChart,
+  BottomNav
+} from "./components";
+import { s, GREEN, DARK, BG, WHITE } from "./styles";
+
 // expo-image-picker est optionnel : sans lui, l'app fonctionne, seul le choix de photos est désactivé.
 let ImagePicker = null;
 try {
   ImagePicker = require("expo-image-picker");
 } catch (e) {
   ImagePicker = null;
-}
-
-const GREEN = "#087A45";
-const DARK = "#14532D";
-const BG = "#F4F7F5";
-const WHITE = "#FFFFFF";
-
-// Hauteur de la barre d'état Android (0 sur iOS, géré par SafeAreaView)
-const STATUS_BAR_HEIGHT =
-  Platform.OS === "android" ? StatusBar.currentHeight || 0 : 0;
-
-const ALL_ZONES = "Toutes les zones";
-
-const markets = [
-  "Burundi","Rwanda","République démocratique du Congo","Kenya","Tanzanie",
-  "Ouganda","Éthiopie","Somalie","Soudan du Sud","Djibouti","Érythrée",
-  "Afrique du Sud","Namibie","Botswana","Zimbabwe","Zambie","Malawi",
-  "Mozambique","Angola","Lesotho","Eswatini","Madagascar","Maurice",
-  "Seychelles","Comores","Nigeria","Ghana","Côte d’Ivoire","Sénégal",
-  "Mali","Burkina Faso","Niger","Bénin","Togo","Guinée","Guinée-Bissau",
-  "Sierra Leone","Liberia","Gambie","Cameroun","Gabon","Congo","Tchad",
-  "République centrafricaine","Guinée équatoriale","Maroc","Algérie",
-  "Tunisie","Libye","Égypte","Mauritanie","Cap-Vert"
-];
-
-// Monnaie utilisée selon le pays de la boutique
-const currencies = {
-  "Burundi": "BIF", "Rwanda": "RWF", "République démocratique du Congo": "CDF",
-  "Kenya": "KES", "Tanzanie": "TZS", "Ouganda": "UGX", "Éthiopie": "ETB",
-  "Somalie": "SOS", "Soudan du Sud": "SSP", "Djibouti": "DJF", "Érythrée": "ERN",
-  "Afrique du Sud": "ZAR", "Namibie": "NAD", "Botswana": "BWP", "Zimbabwe": "USD",
-  "Zambie": "ZMW", "Malawi": "MWK", "Mozambique": "MZN", "Angola": "AOA",
-  "Lesotho": "LSL", "Eswatini": "SZL", "Madagascar": "MGA", "Maurice": "MUR",
-  "Seychelles": "SCR", "Comores": "KMF", "Nigeria": "NGN", "Ghana": "GHS",
-  "Côte d’Ivoire": "XOF", "Sénégal": "XOF", "Mali": "XOF", "Burkina Faso": "XOF",
-  "Niger": "XOF", "Bénin": "XOF", "Togo": "XOF", "Guinée": "GNF",
-  "Guinée-Bissau": "XOF", "Sierra Leone": "SLE", "Liberia": "LRD", "Gambie": "GMD",
-  "Cameroun": "XAF", "Gabon": "XAF", "Congo": "XAF", "Tchad": "XAF",
-  "République centrafricaine": "XAF", "Guinée équatoriale": "XAF",
-  "Maroc": "MAD", "Algérie": "DZD", "Tunisie": "TND", "Libye": "LYD",
-  "Égypte": "EGP", "Mauritanie": "MRU", "Cap-Vert": "CVE"
-};
-
-// Monnaies sans centimes : on refuse les décimales
-const ZERO_DECIMAL = ["BIF", "RWF", "XOF", "XAF", "UGX", "KMF", "DJF", "GNF"];
-const MAX_PRICE = 1000000000;
-const MAX_FEE = 100000000;
-const MAX_QTY = 99;
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const isPhone = (v) => /^\+?[\d\s]{6,18}$/.test(String(v || "").trim());
-
-// Provinces proposées pour le Burundi. Ailleurs, le vendeur saisit sa ville / région.
-const burundiProvinces = [
-  "Bubanza","Bujumbura","Bururi","Cankuzo","Cibitoke","Gitega","Karuzi",
-  "Kayanza","Kirundo","Makamba","Muramvya","Muyinga","Mwaro","Ngozi",
-  "Rumonge","Rutana","Ruyigi"
-];
-
-const categories = ["Tout","Mode","Électronique","Maison","Beauté","Alimentation","Autres"];
-const periods = ["Tout","Aujourd'hui","Cette semaine","Ce mois","Cette année"];
-const deliveryZones = ["Même ville", "Toute la région", "Tout le pays"];
-const docTypes = ["Carte d'identité", "Passeport", "Registre de commerce"];
-const DAYS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
-
-const homeActions = [
-  { icon: "🛍️", title: "Acheter", subtitle: "Découvrir les produits", target: "Explorer" },
-  { icon: "🏪", title: "Vendre", subtitle: "Présenter ma boutique", target: "Vendre" },
-  { icon: "🚚", title: "Livraison", subtitle: "Suivre une commande", target: "Commandes" }
-];
-
-const features = [
-  { icon: "🌍", title: "Un marché par pays", text: "Choisis ton pays à l'inscription et vois les produits de ton marché, avec la bonne monnaie." },
-  { icon: "🏪", title: "Des vendeurs vérifiés", text: "Chaque vendeur envoie ses documents avant de publier ses produits." },
-  { icon: "🚚", title: "Livraison ou retrait", text: "Le vendeur fixe ses frais par produit. Tu choisis la livraison ou le retrait en boutique." },
-  { icon: "💵", title: "Paiement à la livraison", text: "Tu paies à la réception de ta commande." },
-  { icon: "🔔", title: "Suivi et notifications", text: "Suis chaque étape de ta commande et confirme la réception." }
-];
-
-const howItWorks = [
-  "Crée ton compte et choisis ton pays.",
-  "Achète des produits ou ouvre ta boutique de vendeur.",
-  "Suis ta commande jusqu'à la livraison et confirme la réception."
-];
-
-const SELLER_TABS = ["Vendre", "Tableau de bord", "Reçues"];
-
-// Retour (bouton Android) depuis les pages secondaires
-const BACK_TARGET = {
-  "Commande": "Panier",
-  "Paramètres": "Compte",
-  "Tableau de bord": "Compte",
-  "Vendre": "Compte",
-  "Reçues": "Compte",
-  "Commandes": "Compte"
-};
-
-const newVerification = () => ({ status: "none", docType: "", photos: [] });
-
-const uid = () => Math.random().toString(36).slice(2, 10);
-
-const seed = (id, name, shop, sellerId, province, category, price, emoji, description, fee) => ({
-  id: "seed-" + id, name, shop, sellerId, province, country: "Burundi", category,
-  price, currency: "BIF", emoji, description, images: [], views: 0, cartAdds: 0, available: true,
-  delivery: { enabled: true, fee, zone: "Même ville", days: "1 à 2 jours" },
-  pickup: true
-});
-
-const seedProducts = [
-  seed(1, "Smartphone Android", "Tech Burundi", "demo-tech", "Bujumbura", "Électronique", 450000, "📱", "Téléphone mobile.", 3000),
-  seed(2, "Chaussures classiques", "Urunani Fashion", "demo-fashion", "Gitega", "Mode", 65000, "👞", "Chaussures élégantes.", 2000),
-  seed(3, "Fauteuil moderne", "Maison Plus", "demo-home", "Bujumbura", "Maison", 280000, "🪑", "Fauteuil pour la maison.", 8000),
-  seed(4, "Panier de fruits", "Isoko Fresh", "demo-food", "Ngozi", "Alimentation", 25000, "🍍", "Produits frais.", 0),
-  seed(5, "Kit de soins", "Belle Vie", "demo-beauty", "Muyinga", "Beauté", 38000, "🧴", "Kit de soins.", 2000),
-  seed(6, "Casque audio", "Tech Burundi", "demo-tech", "Bujumbura", "Électronique", 85000, "🎧", "Casque audio.", 3000),
-  seed(7, "Sac à main", "Urunani Fashion", "demo-fashion", "Bururi", "Mode", 52000, "👜", "Sac à main.", 2000),
-  seed(8, "Lampe de bureau", "Maison Plus", "demo-home", "Gitega", "Maison", 42000, "💡", "Lampe de bureau.", 2500)
-];
-
-const money = (n, currency) =>
-  Number(n || 0).toLocaleString("fr-FR") + " " + (currency || "BIF");
-
-// Total d'une liste d'articles { price, qty, currency }, regroupé par monnaie
-const totalsLabel = (items) => {
-  const byCurrency = {};
-  items.forEach((i) => {
-    const c = i.currency || "BIF";
-    byCurrency[c] = (byCurrency[c] || 0) + i.price * (i.qty || 1);
-  });
-  const keys = Object.keys(byCurrency);
-  if (!keys.length) return money(0, "BIF");
-  return keys.map((c) => money(byCurrency[c], c)).join(" + ");
-};
-
-// Lit un montant saisi. allowZero : une saisie vide vaut 0.
-const parseAmount = (text, currency, allowZero) => {
-  const t = String(text || "").replace(/\s/g, "").replace(",", ".");
-  if (!t) return allowZero ? { ok: true, value: 0 } : { ok: false };
-  const v = Number(t);
-  if (!Number.isFinite(v) || v < 0 || (!allowZero && v <= 0)) return { ok: false };
-  if (ZERO_DECIMAL.includes(currency) && !Number.isInteger(v)) return { ok: false, decimals: true };
-  return { ok: true, value: v };
-};
-
-const formatTime = (ts) =>
-  new Date(ts).toLocaleString("fr-FR", {
-    day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
-  });
-
-// Étapes d'une commande selon qu'elle comporte une livraison ou un retrait
-const stepsFor = (order) => {
-  const hasDelivery = order.items.some((i) => i.mode === "delivery");
-  return [
-    "Commande reçue",
-    "Acceptée",
-    "En préparation",
-    hasDelivery ? "En livraison" : "Prête pour le retrait",
-    "Livrée"
-  ];
-};
-
-const orderHasDelivery = (order) => order.items.some((i) => i.mode === "delivery");
-const isClosedStatus = (status) => status === "Refusée" || status === "Annulée";
-
-// Total d'une commande, frais de livraison inclus
-const orderTotalLabel = (order) => totalsLabel([...order.items, ...(order.fees || [])]);
-
-const availableModes = (p) => ({
-  delivery: !!(p.delivery && p.delivery.enabled),
-  pickup: !!p.pickup
-});
-
-/* ---------- Composants définis HORS de App (sinon le clavier se ferme à chaque lettre) ---------- */
-
-function Btn({ title, icon, onPress, color = GREEN, disabled = false, badge = 0 }) {
-  return (
-    <Pressable
-      disabled={disabled}
-      onPress={onPress}
-      style={[s.btn, { backgroundColor: disabled ? "#9AA79F" : color }]}
-    >
-      <View style={s.btnRow}>
-        {icon ? <Text style={s.btnIcon}>{icon}</Text> : null}
-        <Text style={s.btnText}>{title}</Text>
-        {badge > 0 ? (
-          <View style={s.badge}>
-            <Text style={s.badgeText}>{badge}</Text>
-          </View>
-        ) : null}
-      </View>
-    </Pressable>
-  );
-}
-
-function Input({
-  label, value, onChange, placeholder, keyboard, secure, multiline,
-  autoCapitalize, maxLength, autoComplete, textContentType
-}) {
-  return (
-    <View style={{ marginBottom: 10 }}>
-      {label ? <Text style={s.inputLabel}>{label}</Text> : null}
-      <TextInput
-        style={[s.input, multiline && s.multiline]}
-        value={value}
-        onChangeText={onChange}
-        placeholder={placeholder || label}
-        placeholderTextColor="#87938C"
-        keyboardType={keyboard || "default"}
-        secureTextEntry={!!secure}
-        multiline={!!multiline}
-        textAlignVertical={multiline ? "top" : "center"}
-        autoCapitalize={autoCapitalize || "sentences"}
-        autoCorrect={false}
-        maxLength={maxLength || 100}
-        autoComplete={autoComplete || "off"}
-        textContentType={textContentType || "none"}
-      />
-    </View>
-  );
-}
-
-function PageHeader({ title, subtitle, onBack }) {
-  return (
-    <View style={s.pageHeader}>
-      <Pressable onPress={onBack} style={s.backButton}>
-        <Text style={s.backText}>‹  Retour</Text>
-      </Pressable>
-      <Text style={s.pageTitle}>{title}</Text>
-      {subtitle ? <Text style={s.pageSubtitle}>{subtitle}</Text> : null}
-    </View>
-  );
-}
-
-function Chips({ options, value, onChange }) {
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-    >
-      {options.map((o) => (
-        <Pressable
-          key={o}
-          onPress={() => onChange(o)}
-          style={[s.chip, value === o && s.chipActive]}
-        >
-          <Text style={s.chipText}>{o}</Text>
-        </Pressable>
-      ))}
-    </ScrollView>
-  );
-}
-
-function ProductCard({ product, favorite, onOpen, onFavorite, onAdd }) {
-  const photo = product.images && product.images[0];
-  const available = product.available !== false;
-  return (
-    <Pressable onPress={onOpen} style={s.product}>
-      <View style={s.productPhoto}>
-        {photo ? (
-          <Image source={{ uri: photo }} style={s.productImage} />
-        ) : (
-          <Text style={{ fontSize: 48 }}>{product.emoji || "📦"}</Text>
-        )}
-        <Pressable style={s.heart} onPress={onFavorite}>
-          <Text style={{ fontSize: 20, color: "#17251D" }}>{favorite ? "❤️" : "♡"}</Text>
-        </Pressable>
-        {!available && (
-          <View style={s.soldOut}>
-            <Text style={s.soldOutText}>Indisponible</Text>
-          </View>
-        )}
-      </View>
-      <Text style={s.productName} numberOfLines={2}>{product.name}</Text>
-      <Text style={s.shopName} numberOfLines={1}>
-        {product.shop} · {product.province}
-      </Text>
-      <Text style={s.price}>{money(product.price, product.currency)}</Text>
-      <Pressable
-        style={[s.addButton, !available && s.addButtonOff]}
-        onPress={onAdd}
-        disabled={!available}
-      >
-        <Text style={s.addText}>{available ? "Ajouter +" : "Indisponible"}</Text>
-      </Pressable>
-    </Pressable>
-  );
-}
-
-function ManageCard({ product, onEdit, onToggle, onDelete }) {
-  const photo = product.images && product.images[0];
-  const available = product.available !== false;
-  const modes = availableModes(product);
-  const modesText = [
-    modes.delivery
-      ? product.delivery.fee > 0
-        ? "Livraison " + money(product.delivery.fee, product.currency)
-        : "Livraison offerte"
-      : null,
-    modes.pickup ? "Retrait en boutique" : null
-  ].filter(Boolean).join(" · ");
-  return (
-    <View style={s.orderCard}>
-      <View style={s.manageTop}>
-        <View style={s.manageThumb}>
-          {photo ? (
-            <Image source={{ uri: photo }} style={s.manageThumbImage} />
-          ) : (
-            <Text style={{ fontSize: 30 }}>{product.emoji || "📦"}</Text>
-          )}
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.actionTitle} numberOfLines={2}>{product.name}</Text>
-          <Text style={s.price}>{money(product.price, product.currency)}</Text>
-          <Text style={[s.stockBadge, !available && s.stockBadgeOff]}>
-            {available ? "Disponible" : "Indisponible"}
-          </Text>
-        </View>
-      </View>
-      {modesText ? <Text style={s.muted}>{modesText}</Text> : null}
-      <View style={s.manageActions}>
-        <Pressable style={s.smallBtn} onPress={onEdit}>
-          <Text style={s.smallBtnText}>Modifier</Text>
-        </Pressable>
-        <Pressable style={s.smallBtn} onPress={onToggle}>
-          <Text style={s.smallBtnText}>{available ? "Mettre en rupture" : "Remettre en vente"}</Text>
-        </Pressable>
-        <Pressable style={[s.smallBtn, s.smallBtnDanger]} onPress={onDelete}>
-          <Text style={s.smallBtnDangerText}>Supprimer</Text>
-        </Pressable>
-      </View>
-    </View>
-  );
-}
-
-function OrderTimeline({ order }) {
-  if (order.status === "Refusée") {
-    return <Text style={s.refused}>✕ Commande refusée par le vendeur</Text>;
-  }
-  if (order.status === "Annulée") {
-    return <Text style={s.refused}>✕ Commande annulée</Text>;
-  }
-  const steps = stepsFor(order);
-  const waiting = order.status === "Frais à confirmer";
-  const idx = waiting ? 0 : steps.indexOf(order.status);
-  return (
-    <View style={{ marginTop: 8 }}>
-      {steps.map((step, i) => (
-        <View key={step} style={s.stepRow}>
-          <View style={[s.stepDot, i <= idx && s.stepDotDone]}>
-            <Text style={s.stepDotText}>{i <= idx ? "✓" : ""}</Text>
-          </View>
-          <Text style={[s.stepText, i === idx && s.stepTextCurrent, i > idx && s.stepTextPending]}>
-            {step}
-          </Text>
-        </View>
-      ))}
-      {waiting && <Text style={s.waiting}>⏳ Frais de livraison à confirmer</Text>}
-    </View>
-  );
-}
-
-function DeliveryInfo({ order }) {
-  const delivery = orderHasDelivery(order);
-  if (!delivery) {
-    return <Text style={s.orderLine}>Retrait en boutique</Text>;
-  }
-  const feeSum = (order.fees || []).reduce((n, f) => n + f.price, 0);
-  return (
-    <View style={{ marginTop: 6 }}>
-      <Text style={s.orderLine}>
-        Frais de livraison : {feeSum > 0 ? totalsLabel(order.fees) : "offerts"}
-      </Text>
-      {order.eta ? (
-        <Text style={s.orderLine}>Livraison estimée : {order.eta}</Text>
-      ) : (
-        <Text style={s.muted}>Date et livreur : communiqués par le vendeur à l'acceptation.</Text>
-      )}
-      {order.carrier ? <Text style={s.orderLine}>Livreur : {order.carrier}</Text> : null}
-    </View>
-  );
-}
-
-function Metric({ label, value, half }) {
-  return (
-    <View style={[s.metric, half && s.metricHalf]}>
-      <Text style={s.metricValue}>{String(value)}</Text>
-      <Text style={s.metricLabel}>{label}</Text>
-    </View>
-  );
-}
-
-function BarChart({ data }) {
-  const max = Math.max(1, ...data.map((d) => d.value));
-  return (
-    <View style={s.chart}>
-      {data.map((d) => (
-        <View key={d.key} style={s.barCol}>
-          <Text style={s.barValue}>{d.value}</Text>
-          <View style={s.barTrack}>
-            <View
-              style={[
-                s.barFill,
-                { height: Math.max(3, Math.round((d.value / max) * 100)) + "%" },
-                d.value === 0 && s.barEmpty
-              ]}
-            />
-          </View>
-          <Text style={s.barLabel}>{d.label}</Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-function BottomNav({ tab, onSelect }) {
-  const items = [
-    ["Accueil", "▦"], ["Explorer", "◎"], ["Favoris", "♡"],
-    ["Messages", "✉"], ["Compte", "◉"]
-  ];
-  return (
-    <View style={s.bottomNav}>
-      {items.map(([t, icon]) => (
-        <Pressable
-          key={t}
-          accessibilityLabel={t}
-          style={[s.navItem, tab === t && s.navItemActive]}
-          onPress={() => onSelect(t)}
-        >
-          <Text style={[s.navIcon, tab === t && s.navIconActive]}>{icon}</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
 }
 
 /* ---------- Application ---------- */
@@ -2583,87 +2199,3 @@ export default function App() {
     </SafeAreaView>
   );
 }
-
-const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: BG },
-  container: { paddingBottom: 48 },
-
-  header: {
-    backgroundColor: GREEN,
-    paddingHorizontal: 22,
-    paddingTop: 22 + STATUS_BAR_HEIGHT,
-    paddingBottom: 30,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24
-  },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  logo: {
-    width: 48, height: 48, borderRadius: 15,
-    backgroundColor: WHITE, alignItems: "center", justifyContent: "center"
-  },
-  logoText: { color: GREEN, fontSize: 32, fontWeight: "900" },
-  brand: { color: WHITE, fontSize: 25, fontWeight: "800" },
-  tagline: { color: "#D7F0E2", fontSize: 12, marginTop: 2 },
-  headerNote: { color: "#D7F0E2", marginTop: 28, fontSize: 13, fontWeight: "600" },
-  headerTitle: {
-    color: WHITE, fontSize: 25, fontWeight: "800",
-    lineHeight: 32, marginTop: 7, maxWidth: 320
-  },
-  section: { paddingHorizontal: 18, paddingTop: 24 },
-  sectionTitle: { fontSize: 19, color: "#17251D", fontWeight: "800" },
-  muted: { color: "#6F7D74", fontSize: 13, marginTop: 5 },
-  search: {
-    backgroundColor: WHITE, borderWidth: 1, borderColor: "#DFE8E2",
-    borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12,
-    marginTop: 14, color: "#17251D"
-  },
-  marketList: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
-  marketChip: {
-    backgroundColor: WHITE, borderColor: "#DFE8E2",
-    borderWidth: 1, borderRadius: 18, paddingHorizontal: 12, paddingVertical: 8
-  },
-  marketChipActive: { backgroundColor: "#E0F3E8", borderColor: GREEN },
-  marketText: { color: "#526158", fontSize: 12, fontWeight: "600" },
-  marketTextActive: { color: GREEN },
-  selected: { color: GREEN, fontSize: 12, fontWeight: "700", marginTop: 12 },
-  actionCard: {
-    backgroundColor: WHITE, borderRadius: 16, padding: 16,
-    marginTop: 11, flexDirection: "row", alignItems: "center",
-    borderWidth: 1, borderColor: "#E7EEE9"
-  },
-  featureCard: {
-    backgroundColor: WHITE, borderRadius: 16, padding: 16,
-    marginTop: 11, flexDirection: "row", alignItems: "center",
-    borderWidth: 1, borderColor: "#E7EEE9"
-  },
-  actionIcon: { fontSize: 26, width: 42 },
-  actionTitle: { color: "#17251D", fontWeight: "800", fontSize: 16 },
-  chevron: { color: GREEN, fontSize: 28, paddingLeft: 8 },
-  stepCard: {
-    flexDirection: "row", alignItems: "center", backgroundColor: WHITE,
-    borderRadius: 14, padding: 14, marginTop: 10, borderWidth: 1, borderColor: "#E7EEE9"
-  },
-  stepNum: {
-    width: 30, height: 30, borderRadius: 15, backgroundColor: GREEN,
-    alignItems: "center", justifyContent: "center", marginRight: 12
-  },
-  stepNumText: { color: WHITE, fontWeight: "900" },
-  stepCardText: { flex: 1, color: "#17251D", fontSize: 14 },
-  footer: { alignItems: "center", paddingHorizontal: 24, paddingTop: 30 },
-  footerBrand: { color: GREEN, fontWeight: "900", fontSize: 18 },
-  footerText: { color: "#7B8980", fontSize: 11, marginTop: 5, textAlign: "center" },
-  footerLinks: { flexDirection: "row", alignItems: "center", marginTop: 8 },
-  footerLink: { color: GREEN, fontSize: 12, fontWeight: "700" },
-
-  body: { paddingHorizontal: 18, paddingTop: 6 },
-  pageHeader: {
-    backgroundColor: GREEN,
-    paddingHorizontal: 22,
-    paddingTop: 20 + STATUS_BAR_HEIGHT,
-    paddingBottom: 28,
-    borderBottomLeftRadius: 24,
-    borderBottomRightRadius: 24,
-    marginBottom: 18
-  },
-  backButton: { alignSelf: "flex-start", paddingVertical: 8, paddingRight: 18 },
-  backText: { color: "#D7F0E
