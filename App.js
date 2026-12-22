@@ -49,6 +49,7 @@ import {
   orderTotalLabel,
   availableModes
 } from "./data";
+import { supabase, authMessage } from "./supabase";
 import {
   Btn,
   Input,
@@ -157,6 +158,13 @@ export default function App() {
     const a = Keyboard.addListener(showEvt, () => setKeyboardOpen(true));
     const b = Keyboard.addListener(hideEvt, () => setKeyboardOpen(false));
     return () => { a.remove(); b.remove(); };
+  }, []);
+
+  /* Rouvre la session Supabase au démarrage */
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) openSession(data.session.user);
+    });
   }, []);
 
   /* Bouton Retour d'Android */
@@ -294,6 +302,27 @@ export default function App() {
   };
 
   /* ---------- Actions ---------- */
+  const openSession = (user) => {
+    const meta = user.user_metadata || {};
+    const local = profiles[user.email] || {};
+    const p = {
+      ...local,
+      name: meta.name, phone: meta.phone, role: meta.role,
+      shop: meta.shop || local.shop, market: meta.market
+    };
+    setEmail(user.email);
+    hydrate(p);
+    setPassword("");
+    if (!p.role) setScreen("role");
+    else enterApp("Accueil", p.role);
+  };
+
+  // Enregistre des informations sur le compte en ligne
+  const saveAccount = async (data) => {
+    const { error } = await supabase.auth.updateUser({ data });
+    if (error) Alert.alert("SokoLink", authMessage(error));
+  };
+
   const openAuth = (mode) => {
     setAuthMode(mode);
     setPendingAction("Accueil");
@@ -347,6 +376,7 @@ export default function App() {
       description: sfDesc.trim()
     };
     setShop(newShop);
+    saveAccount({ shop: newShop });
     setProducts((old) =>
       old.map((p) => (p.sellerId === userId ? { ...p, shop: newShop.name } : p))
     );
@@ -355,7 +385,7 @@ export default function App() {
     else enterApp(pendingAction, "Vendeur");
   };
 
-  const continueAuth = () => {
+  const continueAuth = async () => {
     const mail = email.trim().toLowerCase();
     if (!EMAIL_RE.test(mail)) {
       Alert.alert("SokoLink", "Saisissez une adresse email valide.");
@@ -379,11 +409,21 @@ export default function App() {
         Alert.alert("SokoLink", "Acceptez les conditions d'utilisation pour continuer.");
         return;
       }
-      if (profiles[mail]) {
-        Alert.alert("SokoLink", "Un compte existe déjà avec cet email. Connectez-vous.");
+      const { data, error } = await supabase.auth.signUp({
+        email: mail,
+        password,
+        options: { data: { name: name.trim(), phone: phone.trim(), market: selectedMarket } }
+      });
+      if (error) {
+        Alert.alert("SokoLink", authMessage(error));
         return;
       }
       setPassword("");
+      if (!data.session) {
+        Alert.alert("SokoLink", "Compte créé. Confirmez votre adresse email, puis connectez-vous.");
+        setAuthMode("login");
+        return;
+      }
       setScreen("role");
       return;
     }
@@ -392,19 +432,17 @@ export default function App() {
       Alert.alert("SokoLink", "Saisissez votre mot de passe.");
       return;
     }
-    const p = profiles[mail];
-    if (!p) {
-      Alert.alert("SokoLink", "Aucun compte avec cet email sur cet appareil. Créez un compte.");
+    const { data, error } = await supabase.auth.signInWithPassword({ email: mail, password });
+    if (error) {
+      Alert.alert("SokoLink", authMessage(error));
       return;
     }
-    hydrate(p);
-    setPassword("");
-    if (p.role === "Vendeur" && !p.shop) openShopForm();
-    else enterApp("Accueil", p.role);
+    openSession(data.user);
   };
 
   const selectRole = (selected) => {
     setRole(selected);
+    saveAccount({ role: selected });
     if (selected === "Vendeur" && !shop) openShopForm();
     else enterApp("Accueil", selected);
   };
@@ -441,6 +479,7 @@ export default function App() {
     // Produits, commandes et notifications restent partagés : ils jouent le rôle du serveur.
     const mail = email.trim().toLowerCase();
     if (mail) setProfiles((old) => ({ ...old, [mail]: snapshot() }));
+    supabase.auth.signOut();
     setRole("");
     setName("");
     setPhone("");
