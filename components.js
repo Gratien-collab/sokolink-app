@@ -114,6 +114,7 @@ export function ProductCard({ product, favorite, onOpen, onFavorite, onAdd }) {
       <Text style={s.shopName} numberOfLines={1}>
         {product.shop} · {product.province}
       </Text>
+      {product.sellerVerified && <Text style={s.sellerBadge}>✓ Vendeur vérifié</Text>}
       <Text style={s.price}>{money(product.price, product.currency)}</Text>
       <Pressable
         style={[s.addButton, !available && s.addButtonOff]}

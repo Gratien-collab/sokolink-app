@@ -263,6 +263,7 @@ export const s = StyleSheet.create({
   gearText: { fontSize: 20, color: "#17251D" },
   verifyBadge: { marginTop: 10, color: "#8A6D00", fontWeight: "800", fontSize: 12 },
   verifyBadgeOk: { color: GREEN },
+  sellerBadge: { color: GREEN, fontSize: 11, fontWeight: "800", marginTop: 3 },
 
   manageTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   manageThumb: {

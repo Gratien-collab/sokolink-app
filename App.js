@@ -31,7 +31,6 @@ import {
   deliveryZones,
   docTypes,
   DAYS,
-  homeActions,
   features,
   howItWorks,
   SELLER_TABS,
@@ -333,11 +332,11 @@ export default function App() {
     const country = shop ? shop.country : selectedMarket;
     const province = country === "Burundi" ? sfProvince : sfCity.trim();
     if (!sfName.trim()) {
-      Alert.alert("Boutique", "Saisis le nom de ta boutique.");
+      Alert.alert("Boutique", "Saisissez le nom de votre boutique.");
       return;
     }
     if (!province) {
-      Alert.alert("Boutique", "Saisis la ville ou la région de ta boutique.");
+      Alert.alert("Boutique", "Saisissez la ville ou la région de votre boutique.");
       return;
     }
     const wasNew = !shop;
@@ -351,7 +350,7 @@ export default function App() {
     setProducts((old) =>
       old.map((p) => (p.sellerId === userId ? { ...p, shop: newShop.name } : p))
     );
-    Alert.alert("Boutique", "Ta boutique est enregistrée.");
+    Alert.alert("Boutique", "Votre boutique est enregistrée.");
     if (wasNew && verification.status === "none") openVerify();
     else enterApp(pendingAction, "Vendeur");
   };
@@ -359,17 +358,17 @@ export default function App() {
   const continueAuth = () => {
     const mail = email.trim().toLowerCase();
     if (!EMAIL_RE.test(mail)) {
-      Alert.alert("SokoLink", "Saisis une adresse email valide.");
+      Alert.alert("SokoLink", "Saisissez une adresse email valide.");
       return;
     }
 
     if (authMode === "signup") {
       if (!name.trim()) {
-        Alert.alert("SokoLink", "Saisis ton nom complet.");
+        Alert.alert("SokoLink", "Saisissez votre nom complet.");
         return;
       }
       if (!isPhone(phone)) {
-        Alert.alert("SokoLink", "Saisis un numéro de téléphone valide (chiffres, espaces et + seulement).");
+        Alert.alert("SokoLink", "Saisissez un numéro de téléphone valide (chiffres, espaces et + seulement).");
         return;
       }
       if (password.length < 8) {
@@ -377,11 +376,11 @@ export default function App() {
         return;
       }
       if (!termsAccepted) {
-        Alert.alert("SokoLink", "Accepte les conditions d'utilisation pour continuer.");
+        Alert.alert("SokoLink", "Acceptez les conditions d'utilisation pour continuer.");
         return;
       }
       if (profiles[mail]) {
-        Alert.alert("SokoLink", "Un compte existe déjà avec cet email. Connecte-toi.");
+        Alert.alert("SokoLink", "Un compte existe déjà avec cet email. Connectez-vous.");
         return;
       }
       setPassword("");
@@ -390,12 +389,12 @@ export default function App() {
     }
 
     if (!password) {
-      Alert.alert("SokoLink", "Saisis ton mot de passe.");
+      Alert.alert("SokoLink", "Saisissez votre mot de passe.");
       return;
     }
     const p = profiles[mail];
     if (!p) {
-      Alert.alert("SokoLink", "Aucun compte avec cet email sur cet appareil. Crée un compte.");
+      Alert.alert("SokoLink", "Aucun compte avec cet email sur cet appareil. Créez un compte.");
       return;
     }
     hydrate(p);
@@ -491,7 +490,7 @@ export default function App() {
       return;
     }
     if (product.sellerId === userId) {
-      Alert.alert("Panier", "Tu ne peux pas commander ton propre produit.");
+      Alert.alert("Panier", "Vous ne pouvez pas commander votre propre produit.");
       return;
     }
     const found = cart.find((p) => p.id === product.id);
@@ -574,7 +573,7 @@ export default function App() {
     if (!ImagePicker) {
       Alert.alert(
         "Photos indisponibles",
-        "Ajoute la bibliothèque expo-image-picker au projet (npx expo install expo-image-picker) pour choisir des photos."
+        "Ajoutez la bibliothèque expo-image-picker au projet (npx expo install expo-image-picker) pour choisir des photos."
       );
       return;
     }
@@ -605,15 +604,15 @@ export default function App() {
   const publish = () => {
     const pr = parseAmount(productPrice, shopCurrency, false);
     if (!productName.trim()) {
-      Alert.alert("Produit", "Saisis le nom du produit.");
+      Alert.alert("Produit", "Saisissez le nom du produit.");
       return;
     }
     if (!pr.ok) {
       Alert.alert(
         "Produit",
         pr.decimals
-          ? "La monnaie " + shopCurrency + " n'a pas de centimes : saisis un nombre entier."
-          : "Saisis un prix valide (chiffres uniquement)."
+          ? "La monnaie " + shopCurrency + " n'a pas de centimes : saisissez un nombre entier."
+          : "Saisissez un prix valide (chiffres uniquement)."
       );
       return;
     }
@@ -622,15 +621,15 @@ export default function App() {
       return;
     }
     if (!shop) {
-      Alert.alert("Boutique", "Renseigne d'abord ta boutique.");
+      Alert.alert("Boutique", "Renseignez d'abord votre boutique.");
       return;
     }
     if (verification.status !== "verified") {
-      Alert.alert("Vérification", "Ta boutique doit être vérifiée avant de publier un produit.");
+      Alert.alert("Vérification", "Votre boutique doit être vérifiée avant de publier un produit.");
       return;
     }
     if (!delivEnabled && !pickupEnabled) {
-      Alert.alert("Livraison", "Propose au moins la livraison ou le retrait en boutique.");
+      Alert.alert("Livraison", "Proposez au moins la livraison ou le retrait en boutique.");
       return;
     }
     let fee = 0;
@@ -640,8 +639,8 @@ export default function App() {
         Alert.alert(
           "Livraison",
           fr.decimals
-            ? "La monnaie " + shopCurrency + " n'a pas de centimes : saisis des frais entiers."
-            : "Saisis des frais de livraison valides (chiffres uniquement)."
+            ? "La monnaie " + shopCurrency + " n'a pas de centimes : saisissez des frais entiers."
+            : "Saisissez des frais de livraison valides (chiffres uniquement)."
         );
         return;
       }
@@ -682,6 +681,7 @@ export default function App() {
       name: productName.trim(),
       shop: shop.name,
       sellerId: userId,
+      sellerVerified: true,
       province: shop.province,
       country: shop.country,
       category: productCategory,
@@ -704,15 +704,15 @@ export default function App() {
   /* Vérification vendeur (simulée) */
   const submitVerification = () => {
     if (!vfDocType) {
-      Alert.alert("Vérification", "Choisis le type de document.");
+      Alert.alert("Vérification", "Choisissez le type de document.");
       return;
     }
     if (!vfPhotos.length) {
-      Alert.alert("Vérification", "Ajoute au moins une photo de ton document.");
+      Alert.alert("Vérification", "Ajoutez au moins une photo de votre document.");
       return;
     }
     setVerification({ status: "pending", docType: vfDocType, photos: vfPhotos });
-    Alert.alert("Vérification", "Documents envoyés. Ta boutique est en attente de vérification.");
+    Alert.alert("Vérification", "Documents envoyés. Votre boutique est en attente de vérification.");
   };
 
   const demoApprove = () => {
@@ -750,7 +750,7 @@ export default function App() {
 
   const goToRecap = () => {
     if (!cart.length) {
-      Alert.alert("Panier", "Ton panier est vide.");
+      Alert.alert("Panier", "Votre panier est vide.");
       return;
     }
     if (!addrName) setAddrName(displayName);
@@ -761,7 +761,7 @@ export default function App() {
   const confirmOrder = () => {
     if (submitLock.current) return;
     if (!cart.length) {
-      Alert.alert("Panier", "Ton panier est vide.");
+      Alert.alert("Panier", "Votre panier est vide.");
       return;
     }
     const unavailable = cart.filter((c) => {
@@ -771,17 +771,17 @@ export default function App() {
     if (unavailable.length) {
       Alert.alert(
         "Panier",
-        "Ces produits ne sont plus disponibles : " + unavailable.map((u) => u.name).join(", ") + ". Retire-les du panier."
+        "Ces produits ne sont plus disponibles : " + unavailable.map((u) => u.name).join(", ") + ". Retirez-les du panier."
       );
       return;
     }
     if (cartNeedsAddress) {
       if (!isPhone(addrPhone)) {
-        Alert.alert("Adresse de livraison", "Saisis un numéro de téléphone valide.");
+        Alert.alert("Adresse de livraison", "Saisissez un numéro de téléphone valide.");
         return;
       }
       if (!addrStreet.trim() || !addrCity.trim()) {
-        Alert.alert("Adresse de livraison", "Renseigne ton adresse et ta ville.");
+        Alert.alert("Adresse de livraison", "Renseignez votre adresse et votre ville.");
         return;
       }
     }
@@ -814,7 +814,7 @@ export default function App() {
     notify(
       Array.from(new Set(items.map((i) => i.sellerId))),
       "Nouvelle commande",
-      "Tu as reçu la commande " + order.id + " de " + order.buyerName + "."
+      "Vous avez reçu la commande " + order.id + " de " + order.buyerName + "."
     );
     setCart([]);
     setModes({});
@@ -829,7 +829,7 @@ export default function App() {
 
   const setOrderStatus = (order, status) => {
     setOrders((old) => old.map((o) => (o.id === order.id ? { ...o, status } : o)));
-    notify([order.buyerId], "Commande " + order.id, "Statut de ta commande : " + status + ".");
+    notify([order.buyerId], "Commande " + order.id, "Statut de votre commande : " + status + ".");
   };
 
   // Le vendeur accepte, ou propose d'autres frais de livraison (l'acheteur doit alors donner son accord)
@@ -842,12 +842,12 @@ export default function App() {
 
     if (proposeFees) {
       if (!(d.fee || "").trim()) {
-        Alert.alert("Livraison", "Saisis les frais que tu proposes.");
+        Alert.alert("Livraison", "Saisissez les frais que vous proposez.");
         return;
       }
       const fr = parseAmount(d.fee, currency, true);
       if (!fr.ok || fr.value > MAX_FEE) {
-        Alert.alert("Livraison", "Saisis des frais de livraison valides (nombre entier si la monnaie n'a pas de centimes).");
+        Alert.alert("Livraison", "Saisissez des frais de livraison valides (nombre entier si la monnaie n'a pas de centimes).");
         return;
       }
       setOrders((old) =>
@@ -867,7 +867,7 @@ export default function App() {
         [order.buyerId],
         "Frais de livraison à confirmer",
         "Pour la commande " + order.id + ", le vendeur propose " + money(fr.value, currency) +
-          " de frais. Ouvre « Mes achats » pour accepter ou refuser."
+          " de frais. Ouvrez « Mes achats » pour accepter ou refuser."
       );
       return;
     }
@@ -878,7 +878,7 @@ export default function App() {
     notify(
       [order.buyerId],
       "Commande acceptée",
-      "Ta commande " + order.id + " est acceptée." + (eta ? " Livraison estimée : " + eta + "." : "")
+      "Votre commande " + order.id + " est acceptée." + (eta ? " Livraison estimée : " + eta + "." : "")
     );
   };
 
@@ -1064,7 +1064,7 @@ export default function App() {
       <>
         <PageHeader
           title={signup ? "Créer un compte" : "Se connecter"}
-          subtitle={signup ? "Quelques informations pour commencer" : "Content de te revoir"}
+          subtitle={signup ? "Quelques informations pour commencer" : "Content de vous revoir"}
           onBack={() => setScreen("welcome")}
         />
         <View style={s.body}>
@@ -1102,7 +1102,7 @@ export default function App() {
 
           {signup && (
             <>
-              <Text style={s.inputLabel}>Pays (ton marché)</Text>
+              <Text style={s.inputLabel}>Pays (votre marché)</Text>
               <TextInput
                 value={marketSearch}
                 onChangeText={setMarketSearch}
@@ -1178,7 +1178,7 @@ export default function App() {
     <>
       <PageHeader
         title="Choisir mon profil"
-        subtitle="Comment souhaites-tu utiliser SokoLink ?"
+        subtitle="Comment souhaitez-vous utiliser SokoLink ?"
         onBack={() => setScreen("auth")}
       />
       <View style={s.body}>
@@ -1244,7 +1244,7 @@ export default function App() {
           {status === "verified" && (
             <View style={s.notice}>
               <Text style={s.noticeTitle}>✓ Boutique vérifiée</Text>
-              <Text style={s.noticeText}>Tu peux maintenant publier tes produits.</Text>
+              <Text style={s.noticeText}>Vous pouvez maintenant publier vos produits.</Text>
             </View>
           )}
 
@@ -1253,13 +1253,13 @@ export default function App() {
               <View style={s.notice}>
                 <Text style={s.noticeTitle}>⏳ En attente de vérification</Text>
                 <Text style={s.noticeText}>
-                  Tes documents ont été envoyés. L'équipe SokoLink les examinera. Tu seras prévenu du résultat.
+                  Vos documents ont été envoyés. L'équipe SokoLink les examinera. Vous serez prévenu du résultat.
                 </Text>
               </View>
               <View style={[s.notice, s.noticeDemo]}>
                 <Text style={s.noticeTitle}>Mode démonstration</Text>
                 <Text style={s.noticeText}>
-                  Il n'y a pas encore d'équipe de vérification dans cette version. Ce bouton valide ta boutique pour que tu puisses tester la suite.
+                  Il n'y a pas encore d'équipe de vérification dans cette version. Ce bouton valide votre boutique pour que vous puissiez tester la suite.
                 </Text>
               </View>
               <Btn title="Valider ma boutique (démonstration)" onPress={demoApprove} />
@@ -1294,7 +1294,7 @@ export default function App() {
                 )}
               </View>
               <Text style={s.muted}>
-                Dans cette version de démonstration, les photos restent sur ton téléphone. La version connectée les stockera de façon privée.
+                Dans cette version de démonstration, les photos restent sur votre téléphone. La version connectée les stockera de façon privée.
               </Text>
               <Btn title="Envoyer pour vérification" onPress={submitVerification} />
             </>
@@ -1386,6 +1386,7 @@ export default function App() {
         {!available && <Text style={s.refused}>Ce produit est indisponible pour le moment.</Text>}
         <Text style={s.detailText}>{p.description || "Aucune description."}</Text>
         <Text style={s.muted}>Boutique : {p.shop} · {p.province}</Text>
+        {p.sellerVerified && <Text style={s.sellerBadge}>✓ Vendeur vérifié</Text>}
 
         <View style={s.deliveryBox}>
           <Text style={s.deliveryBoxTitle}>Livraison</Text>
@@ -1521,27 +1522,6 @@ export default function App() {
     if (tab === "Accueil") {
       return (
         <>
-          <Text style={s.blockTitle}>Que souhaitez-vous faire ?</Text>
-          {homeActions.map((item) => (
-            <Pressable
-              key={item.title}
-              style={s.actionCard}
-              onPress={() => {
-                if (item.title === "Vendre" && role !== "Vendeur") {
-                  Alert.alert("Vendre", "Pour vendre, crée un compte avec le profil Vendeur.");
-                  return;
-                }
-                goTab(item.target);
-              }}
-            >
-              <Text style={s.actionIcon}>{item.icon}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={s.actionTitle}>{item.title}</Text>
-                <Text style={s.muted}>{item.subtitle}</Text>
-              </View>
-              <Text style={s.chevron}>›</Text>
-            </Pressable>
-          ))}
           {renderZones()}
           <Text style={s.blockTitle}>Catégories</Text>
           <Chips
@@ -1720,14 +1700,14 @@ export default function App() {
           <View style={s.orderCard}>
             <Text style={s.faqTitle}>Comment acheter ?</Text>
             <Text style={s.orderLine}>
-              Choisis un produit, ajoute-le au panier, choisis la livraison ou le retrait, puis confirme la commande.
+              Choisissez un produit, ajoutez-le au panier, choisissez la livraison ou le retrait, puis confirmez la commande.
             </Text>
             <Text style={s.faqTitle}>Comment vendre ?</Text>
             <Text style={s.orderLine}>
-              Crée un compte Vendeur, renseigne ta boutique, envoie tes documents, puis ajoute tes produits avec leurs frais de livraison.
+              Créez un compte Vendeur, renseignez votre boutique, envoyez vos documents, puis ajoutez vos produits avec leurs frais de livraison.
             </Text>
             <Text style={s.faqTitle}>Suivre un achat</Text>
-            <Text style={s.orderLine}>Compte, puis « Mes achats » : chaque étape y est affichée. Confirme la réception à la fin.</Text>
+            <Text style={s.orderLine}>Compte, puis « Mes achats » : chaque étape y est affichée. Confirmez la réception à la fin.</Text>
             <Text style={s.faqTitle}>Nous contacter</Text>
             <Text style={s.orderLine}>
               Le service client sera disponible avec la version connectée de SokoLink.
@@ -1812,7 +1792,7 @@ export default function App() {
               <Text style={s.price}>{money(p.price, p.currency)}</Text>
             </View>
           ))}
-          {!myProducts.length && <Text style={s.muted}>Tu n'as pas encore publié de produit.</Text>}
+          {!myProducts.length && <Text style={s.muted}>Vous n'avez pas encore publié de produit.</Text>}
         </>
       );
     }
@@ -1897,7 +1877,7 @@ export default function App() {
           />
           <View style={{ height: 6 }} />
           <Text style={s.muted}>
-            Si tu changes les frais après une commande, l'acheteur doit donner son accord.
+            Si vous changez les frais après une commande, l'acheteur doit donner son accord.
           </Text>
 
           <Text style={s.blockTitle}>Photos du produit</Text>
@@ -1967,7 +1947,7 @@ export default function App() {
               <Text style={{ fontSize: 36 }}>🔔</Text>
               <Text style={s.actionTitle}>Aucune notification</Text>
               <Text style={[s.muted, { textAlign: "center" }]}>
-                Tu seras prévenu ici des nouvelles commandes et des changements de statut.
+                Vous serez prévenu ici des nouvelles commandes et des changements de statut.
               </Text>
             </View>
           )}
@@ -2001,7 +1981,7 @@ export default function App() {
               </View>
             </View>
           ))}
-          {!cart.length && <Text style={s.muted}>Ton panier est vide.</Text>}
+          {!cart.length && <Text style={s.muted}>Votre panier est vide.</Text>}
           {cart.length > 0 && <Text style={s.total}>Articles : {totalsLabel(cart)}</Text>}
           <Text style={s.muted}>Les frais de livraison s'ajoutent à l'étape suivante.</Text>
           <Btn title="Passer la commande" onPress={goToRecap} disabled={!cart.length} />
@@ -2050,7 +2030,7 @@ export default function App() {
               </View>
             );
           })}
-          {!cart.length && <Text style={s.muted}>Ton panier est vide.</Text>}
+          {!cart.length && <Text style={s.muted}>Votre panier est vide.</Text>}
 
           {cart.length > 0 && (
             <View style={s.orderCard}>
@@ -2077,7 +2057,7 @@ export default function App() {
               <Input label="Adresse (rue, quartier)" value={addrStreet} onChange={setAddrStreet} maxLength={120} />
               <Input label="Ville" value={addrCity} onChange={setAddrCity} maxLength={60} />
               <Text style={s.muted}>
-                Si le vendeur propose d'autres frais de livraison, tu devras les accepter avant que la commande continue.
+                Si le vendeur propose d'autres frais de livraison, vous devrez les accepter avant que la commande continue.
               </Text>
             </>
           )}

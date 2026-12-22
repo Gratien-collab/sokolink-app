@@ -52,24 +52,18 @@ export const deliveryZones = ["Même ville", "Toute la région", "Tout le pays"]
 export const docTypes = ["Carte d'identité", "Passeport", "Registre de commerce"];
 export const DAYS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 
-export const homeActions = [
-  { icon: "🛍️", title: "Acheter", subtitle: "Découvrir les produits", target: "Explorer" },
-  { icon: "🏪", title: "Vendre", subtitle: "Présenter ma boutique", target: "Vendre" },
-  { icon: "🚚", title: "Livraison", subtitle: "Suivre une commande", target: "Commandes" }
-];
-
 export const features = [
-  { icon: "🌍", title: "Un marché par pays", text: "Choisis ton pays à l'inscription et vois les produits de ton marché, avec la bonne monnaie." },
+  { icon: "🌍", title: "Un marché par pays", text: "Choisissez votre pays à l'inscription et voyez les produits de votre marché, avec la bonne monnaie." },
   { icon: "🏪", title: "Des vendeurs vérifiés", text: "Chaque vendeur envoie ses documents avant de publier ses produits." },
-  { icon: "🚚", title: "Livraison ou retrait", text: "Le vendeur fixe ses frais par produit. Tu choisis la livraison ou le retrait en boutique." },
-  { icon: "💵", title: "Paiement à la livraison", text: "Tu paies à la réception de ta commande." },
-  { icon: "🔔", title: "Suivi et notifications", text: "Suis chaque étape de ta commande et confirme la réception." }
+  { icon: "🚚", title: "Livraison ou retrait", text: "Le vendeur fixe ses frais par produit. Vous choisissez la livraison ou le retrait en boutique." },
+  { icon: "💵", title: "Paiement à la livraison", text: "Vous payez à la réception de votre commande." },
+  { icon: "🔔", title: "Suivi et notifications", text: "Suivez chaque étape de votre commande et confirmez la réception." }
 ];
 
 export const howItWorks = [
-  "Crée ton compte et choisis ton pays.",
-  "Achète des produits ou ouvre ta boutique de vendeur.",
-  "Suis ta commande jusqu'à la livraison et confirme la réception."
+  "Créez votre compte et choisissez votre pays.",
+  "Achetez des produits ou ouvrez votre boutique de vendeur.",
+  "Suivez votre commande jusqu'à la livraison et confirmez la réception."
 ];
 
 export const SELLER_TABS = ["Vendre", "Tableau de bord", "Reçues"];
