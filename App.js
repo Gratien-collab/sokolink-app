@@ -50,6 +50,7 @@ import {
 } from "./data";
 import { supabase, authMessage } from "./supabase";
 import { Alert } from "./alert";
+import { syncShop } from "./backend";
 import {
   Btn,
   Input,
@@ -312,6 +313,7 @@ export default function App() {
     };
     setEmail(user.email);
     hydrate(p);
+    if (p.shop) syncShop(p.shop, p.phone);
     setPassword("");
     if (!p.role) setScreen("role");
     else enterApp("Accueil", p.role);
@@ -377,6 +379,7 @@ export default function App() {
     };
     setShop(newShop);
     saveAccount({ shop: newShop });
+    syncShop(newShop, phone).then((msg) => msg && Alert.alert("SokoLink", msg));
     setProducts((old) =>
       old.map((p) => (p.sellerId === userId ? { ...p, shop: newShop.name } : p))
     );
