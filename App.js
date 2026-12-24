@@ -8,7 +8,6 @@ import {
   Pressable,
   StyleSheet,
   StatusBar,
-  Alert,
   BackHandler,
   Keyboard,
   Platform,
@@ -50,6 +49,7 @@ import {
   availableModes
 } from "./data";
 import { supabase, authMessage } from "./supabase";
+import { Alert } from "./alert";
 import {
   Btn,
   Input,

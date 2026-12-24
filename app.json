@@ -23,6 +23,16 @@
       "eas": {
         "projectId": "707bb3ef-82c3-47d3-9b2f-b9f0d94c080a"
       }
+    },
+    "ios": {
+      "bundleIdentifier": "com.sokolink.marketplace",
+      "supportsTablet": false
+    },
+    "web": {
+      "favicon": "./sokolink-icon.png"
+    },
+    "experiments": {
+      "baseUrl": "/sokolink-app"
     }
   }
 }
