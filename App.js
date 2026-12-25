@@ -151,7 +151,7 @@ export default function App() {
     const r = await accountStatus().catch(() => ({}));
     setIsAdmin(!!r.isAdmin);
     const status = r.status === "approved" ? "verified"
-      : r.status === "rejected" ? "none"
+      : r.status === "rejected" || (r.status === "pending" && !r.hasDocs) ? "none"
       : r.status === "pending" && r.hasDocs ? "pending" : null;
     if (status) setVerification((old) => ({ ...old, status }));
   };
