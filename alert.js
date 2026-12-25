@@ -1,22 +1,36 @@
 import { Alert as NativeAlert, Platform } from "react-native";
 
-// Sur le web, react-native-web ignore Alert.alert : on utilise les boîtes du navigateur.
-const webAlert = (title, message, buttons) => {
-  const text = [title, message].filter(Boolean).join("\n\n");
-  const actions = (buttons || []).filter((b) => b.style !== "cancel");
-  const cancel = (buttons || []).find((b) => b.style === "cancel");
-  const run = (b) => b && b.onPress && b.onPress();
+// Sur le web : boîtes aux couleurs de SokoLink (à la place de celles du navigateur).
+const el = (tag, style, text) => {
+  const node = document.createElement(tag);
+  node.style.cssText = style;
+  if (text) node.textContent = text;
+  return node;
+};
 
-  if (!buttons || buttons.length < 2) {
-    window.alert(text);
-    run(buttons && buttons[0]);
-    return;
-  }
-  // Une question de confirmation par action, jusqu'au premier « OK ».
-  for (const b of actions) {
-    if (window.confirm(text + "\n\nOK = " + b.text)) return run(b);
-  }
-  run(cancel);
+const webAlert = (title, message, buttons) => {
+  const list = buttons && buttons.length ? buttons : [{ text: "OK" }];
+  const overlay = el("div", "position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.45);font-family:Roboto,system-ui,sans-serif");
+  const box = el("div", "width:100%;max-width:360px;max-height:85%;overflow:auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)");
+  box.setAttribute("role", "alertdialog");
+  box.appendChild(el("div", "font-size:19px;font-weight:700;color:#087a45;margin-bottom:10px", title || "SokoLink"));
+  if (message) box.appendChild(el("div", "font-size:15px;line-height:1.45;color:#17251d;white-space:pre-line", message));
+
+  list.forEach((b) => {
+    const color = b.style === "cancel" ? "background:#eef1ef;color:#333"
+      : b.style === "destructive" ? "background:#b3261e;color:#fff" : "background:#087a45;color:#fff";
+    const button = el("button", "display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;" + color, b.text || "OK");
+    button.onclick = () => {
+      overlay.remove();
+      if (b.onPress) b.onPress();
+    };
+    box.appendChild(button);
+  });
+
+  // Empêche les fenêtres de l'application de reprendre le focus
+  overlay.addEventListener("focusin", (e) => e.stopPropagation());
+  overlay.appendChild(box);
+  document.body.appendChild(overlay);
 };
 
 export const Alert = Platform.OS === "web" ? { alert: webAlert } : NativeAlert;
