@@ -51,6 +51,7 @@ import {
 import { supabase, authMessage } from "./supabase";
 import { Alert } from "./alert";
 import { syncShop, sendDocs, accountStatus, loadProducts, saveProduct, setAvailability, removeProduct } from "./backend";
+import { loadOrders, placeOrder, sellerUpdate, proposeFee, acceptFee, cancelOrder, receiveOrder } from "./backend";
 import AdminReview from "./AdminReview";
 import {
   Btn,
@@ -159,6 +160,15 @@ export default function App() {
     const online = await loadProducts(userId).catch(() => null);
     if (online) setProducts((old) => [...online, ...old.filter((p) => !p.online)]);
   };
+  const refreshOrders = async () => {
+    const online = await loadOrders(userId).catch(() => null);
+    if (online) setOrders((old) => [...online, ...old.filter((o) => !o.online)]);
+  };
+  // Envoie une action sur une commande en ligne puis relit les commandes
+  const sync = async (action) => {
+    if (!(await action)) Alert.alert("SokoLink", "Action non enregistrée. Vérifiez votre connexion.");
+    await refreshOrders();
+  };
   const saving = useRef(false);
   const saveOnline = async (product, id) => {
     if (saving.current) return false;
@@ -171,7 +181,10 @@ export default function App() {
   };
   useEffect(() => {
     if (screen === "marketplace") refreshProducts();
-    if (email && screen === "marketplace") refreshStatus();
+    if (email && screen === "marketplace") {
+      refreshStatus();
+      refreshOrders();
+    }
   }, [email, screen, tab]);
 
   const userId = email.trim().toLowerCase() || "local-user";
@@ -827,7 +840,7 @@ export default function App() {
     goTab("Commande");
   };
 
-  const confirmOrder = () => {
+  const confirmOrder = async () => {
     if (submitLock.current) return;
     if (!cart.length) {
       Alert.alert("Panier", "Votre panier est vide.");
@@ -858,7 +871,25 @@ export default function App() {
     submitLock.current = true;
     setTimeout(() => { submitLock.current = false; }, 2000);
 
-    const items = cart.map((p) => ({ ...p, mode: modeOf(p) }));
+    let items = cart.map((p) => ({ ...p, mode: modeOf(p) }));
+    const online = items.filter((i) => i.online);
+    if (online.length) {
+      const locality = cartNeedsAddress ? addrStreet.trim() + ", " + addrCity.trim() : "Retrait";
+      const failed = [];
+      for (const i of online) {
+        if (!(await placeOrder(i, locality, addrName.trim() || displayName, addrPhone.trim() || phone))) failed.push(i);
+      }
+      await refreshOrders();
+      items = items.filter((i) => !i.online);
+      if (failed.length || !items.length) {
+        setCart((old) => old.filter((c) => !c.online || failed.some((f) => f.id === c.id)));
+        Alert.alert("Commande", failed.length
+          ? "Non commandé : " + failed.map((f) => f.name).join(", ") + ". Réessayez."
+          : "Commande envoyée au vendeur.");
+        if (!failed.length) { setModes({}); goTab("Commandes"); }
+        return;
+      }
+    }
     const order = {
       id: newOrderId(),
       items,
@@ -897,6 +928,8 @@ export default function App() {
   };
 
   const setOrderStatus = (order, status) => {
+    if (order.online) return sync(status === "Annulée" || status === "Refusée" ? cancelOrder(order.dbId)
+      : status === "Livrée" ? Promise.resolve(false) : sellerUpdate(order.dbId, status));
     setOrders((old) => old.map((o) => (o.id === order.id ? { ...o, status } : o)));
     notify([order.buyerId], "Commande " + order.id, "Statut de votre commande : " + status + ".");
   };
@@ -919,6 +952,7 @@ export default function App() {
         Alert.alert("Livraison", "Saisissez des frais de livraison valides (nombre entier si la monnaie n'a pas de centimes).");
         return;
       }
+      if (order.online) return sync(proposeFee(order.dbId, fr.value));
       setOrders((old) =>
         old.map((o) =>
           o.id === order.id
@@ -941,6 +975,7 @@ export default function App() {
       return;
     }
 
+    if (order.online) return sync(sellerUpdate(order.dbId, "Acceptée", eta, carrier));
     setOrders((old) =>
       old.map((o) => (o.id === order.id ? { ...o, status: "Acceptée", eta, carrier } : o))
     );
@@ -954,6 +989,7 @@ export default function App() {
   const answerProposal = (order, accept) => {
     const proposal = order.feeProposal;
     if (!proposal) return;
+    if (order.online) return sync(accept ? acceptFee(order.dbId) : cancelOrder(order.dbId));
     if (accept) {
       setOrders((old) =>
         old.map((o) =>
@@ -982,6 +1018,7 @@ export default function App() {
   };
 
   const confirmReceived = (order) => {
+    if (order.online) return sync(receiveOrder(order.dbId));
     setOrders((old) => old.map((o) => (o.id === order.id ? { ...o, status: "Livrée" } : o)));
     notify(
       Array.from(new Set(order.items.map((i) => i.sellerId))),

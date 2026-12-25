@@ -146,3 +146,57 @@ export const setAvailability = async (id, available) =>
 
 export const removeProduct = async (id) =>
   !(await supabase.from("products").delete().eq("id", id)).error;
+
+/* ---------- Commandes ---------- */
+
+const rpc = async (name, args) => !(await supabase.rpc(name, args)).error;
+export const sellerUpdate = (id, label, eta, carrier) => rpc("seller_update", { p_order: id, p_label: label, p_eta: eta || "", p_carrier: carrier || "" });
+export const proposeFee = (id, fee) => rpc("propose_fee", { p_order: id, p_fee: fee });
+export const acceptFee = (id) => rpc("answer_fee", { p_order: id, p_accept: true });
+export const cancelOrder = (id) => rpc("cancel_order", { p_order: id });
+export const receiveOrder = (id) => rpc("confirm_received", { p_order: id });
+
+export const placeOrder = (item, locality, name, phone) => rpc("place_order", {
+  p_product: item.id, p_quantity: item.qty || 1, p_pickup: item.mode !== "delivery",
+  p_locality: locality, p_note: JSON.stringify({ name, phone })
+});
+
+// Commandes passées ou reçues, au format de l'application
+export const loadOrders = async (myId) => {
+  const user = await me();
+  if (!user) return null;
+  const { data, error } = await supabase.from("orders")
+    .select("*, shops!shop_id(name,owner_id), order_items(quantity,unit_price,product_id,products(name))")
+    .order("created_at", { ascending: false });
+  if (error) return null;
+  const mine = (uid) => (uid === user.id ? myId : uid);
+  return data.filter((o) => o.shops).map((o) => {
+    let buyer = {};
+    try { buyer = JSON.parse(o.customer_note) || {}; } catch (e) {}
+    const sellerId = mine(o.shops.owner_id);
+    const fee = Number(o.delivery_fee);
+    return {
+      id: "SL-" + o.id.slice(0, 6).toUpperCase(),
+      dbId: o.id,
+      online: true,
+      items: o.order_items.map((i) => ({
+        id: i.product_id, name: i.products?.name || "Produit", qty: i.quantity, price: Number(i.unit_price),
+        currency: o.currency, sellerId, shop: o.shops.name, images: [], emoji: "📦",
+        mode: o.pickup ? "pickup" : "delivery", delivery: { enabled: !o.pickup, fee }, pickup: o.pickup
+      })),
+      fees: fee > 0 ? [{ price: fee, qty: 1, currency: o.currency, sellerId }] : [],
+      status: o.status === "cancelled" ? "Annulée" : o.status === "delivered" ? "Livrée"
+        : o.proposed_fee !== null ? "Frais à confirmer" : o.label || "Commande reçue",
+      feeProposal: o.proposed_fee !== null ? { amount: Number(o.proposed_fee), currency: o.currency, sellerId } : null,
+      eta: o.eta || "",
+      carrier: o.carrier || "",
+      issue: false,
+      createdAt: Date.parse(o.created_at),
+      date: new Date(o.created_at).toLocaleDateString("fr-FR"),
+      buyerId: mine(o.customer_id),
+      buyerName: buyer.name || "Acheteur",
+      buyerPhone: buyer.phone || "",
+      address: o.pickup ? null : { street: o.delivery_locality || "", city: "" }
+    };
+  });
+};
