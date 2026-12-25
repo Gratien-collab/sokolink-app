@@ -52,6 +52,7 @@ import { supabase, authMessage } from "./supabase";
 import { Alert } from "./alert";
 import { syncShop, sendDocs, accountStatus, loadProducts, saveProduct, setAvailability, removeProduct } from "./backend";
 import { loadOrders, placeOrder, sellerUpdate, proposeFee, acceptFee, cancelOrder, receiveOrder } from "./backend";
+import { loadNotifications, readNotifications } from "./backend";
 import AdminReview from "./AdminReview";
 import {
   Btn,
@@ -163,12 +164,20 @@ export default function App() {
   const refreshOrders = async () => {
     const online = await loadOrders(userId).catch(() => null);
     if (online) setOrders((old) => [...online, ...old.filter((o) => !o.online)]);
+    const news = await loadNotifications(userId).catch(() => null);
+    if (news) setNotifications((old) => [...news, ...old.filter((n) => !n.online)]);
   };
   // Envoie une action sur une commande en ligne puis relit les commandes
   const sync = async (action) => {
     if (!(await action)) Alert.alert("SokoLink", "Action non enregistrée. Vérifiez votre connexion.");
     await refreshOrders();
   };
+  // Vérifie les nouvelles commandes et alertes toutes les 30 secondes
+  useEffect(() => {
+    if (!email || screen !== "marketplace") return;
+    const timer = setInterval(refreshOrders, 30000);
+    return () => clearInterval(timer);
+  }, [email, screen]);
   const saving = useRef(false);
   const saveOnline = async (product, id) => {
     if (saving.current) return false;
@@ -814,10 +823,12 @@ export default function App() {
   };
 
   const markRead = (id) => {
+    if (notifications.some((n) => n.id === id && n.online)) readNotifications([id]);
     setNotifications((old) => old.map((n) => (n.id === id ? { ...n, read: true } : n)));
   };
 
   const markAllRead = () => {
+    readNotifications(myNotifications.filter((n) => n.online && !n.read).map((n) => n.id));
     setNotifications((old) => old.map((n) => (n.userId === userId ? { ...n, read: true } : n)));
   };
 

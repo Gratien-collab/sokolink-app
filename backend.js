@@ -200,3 +200,20 @@ export const loadOrders = async (myId) => {
     };
   });
 };
+
+/* ---------- Notifications ---------- */
+
+export const loadNotifications = async (myId) => {
+  const user = await me();
+  if (!user) return null;
+  const { data, error } = await supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(50);
+  if (error) return null;
+  return data.map((n) => ({
+    id: n.id, online: true, userId: myId, title: "SokoLink", body: n.message,
+    createdAt: Date.parse(n.created_at), read: n.is_read
+  }));
+};
+
+export const readNotifications = async (ids) => {
+  if (ids.length) await supabase.from("notifications").update({ is_read: true }).in("id", ids);
+};
