@@ -209,7 +209,7 @@ export const loadNotifications = async (myId) => {
   const { data, error } = await supabase.from("notifications").select("*").order("created_at", { ascending: false }).limit(50);
   if (error) return null;
   return data.map((n) => ({
-    id: n.id, online: true, userId: myId, title: "SokoLink", body: n.message,
+    id: n.id, orderId: n.order_id, online: true, userId: myId, title: "SokoLink", body: n.message,
     createdAt: Date.parse(n.created_at), read: n.is_read
   }));
 };

@@ -54,6 +54,7 @@ import { syncShop, sendDocs, accountStatus, loadProducts, saveProduct, setAvaila
 import { loadOrders, placeOrder, sellerUpdate, proposeFee, acceptFee, cancelOrder, receiveOrder } from "./backend";
 import { loadNotifications, readNotifications } from "./backend";
 import AdminReview from "./AdminReview";
+import OrderDetail from "./OrderDetail";
 import {
   Btn,
   Input,
@@ -179,6 +180,13 @@ export default function App() {
     return () => clearInterval(timer);
   }, [email, screen]);
   const saving = useRef(false);
+  const [openedOrder, setOpenedOrder] = useState(null);
+  const openNotification = (n) => {
+    markRead(n.id);
+    const found = orders.find((o) => (n.orderId ? o.dbId === n.orderId : n.body.includes(o.id)));
+    if (found) setOpenedOrder(found.id);
+    else refreshOrders();
+  };
   const saveOnline = async (product, id) => {
     if (saving.current) return false;
     saving.current = true;
@@ -2048,7 +2056,7 @@ export default function App() {
             <Pressable
               key={n.id}
               style={[s.orderCard, !n.read && s.notifUnread]}
-              onPress={() => markRead(n.id)}
+              onPress={() => openNotification(n)}
             >
               <View style={s.notifRow}>
                 <Text style={[s.actionTitle, { flex: 1 }]}>{n.title}</Text>
@@ -2292,6 +2300,13 @@ export default function App() {
         {screen === "verify" && renderVerify()}
         {screen === "marketplace" && renderMarketplace()}
       </ScrollView>
+
+      <OrderDetail
+        order={orders.find((o) => o.id === openedOrder)}
+        userId={userId}
+        onClose={() => setOpenedOrder(null)}
+        onManage={(selling) => { setOpenedOrder(null); goTab(selling ? "Reçues" : "Commandes"); }}
+      />
 
       {navVisible && <BottomNav tab={navTab} onSelect={goTab} />}
     </SafeAreaView>
