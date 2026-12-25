@@ -112,7 +112,7 @@ export function ProductCard({ product, favorite, onOpen, onFavorite, onAdd }) {
       </View>
       <Text style={s.productName} numberOfLines={2}>{product.name}</Text>
       <Text style={s.shopName} numberOfLines={1}>
-        {product.shop} · {product.province}
+        {product.shop} · {product.province}, {product.country}
       </Text>
       {product.sellerVerified && <Text style={s.sellerBadge}>✓ Vendeur vérifié</Text>}
       <Text style={s.price}>{money(product.price, product.currency)}</Text>

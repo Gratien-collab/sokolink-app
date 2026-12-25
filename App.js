@@ -220,7 +220,7 @@ export default function App() {
   );
 
   const marketProducts = useMemo(
-    () => products.filter((p) => p.country === selectedMarket),
+    () => [...products].sort((a, b) => (b.country === selectedMarket) - (a.country === selectedMarket)),
     [products, selectedMarket]
   );
 
@@ -1453,7 +1453,7 @@ export default function App() {
         <Text style={s.price}>{money(p.price, p.currency)}</Text>
         {!available && <Text style={s.refused}>Ce produit est indisponible pour le moment.</Text>}
         <Text style={s.detailText}>{p.description || "Aucune description."}</Text>
-        <Text style={s.muted}>Boutique : {p.shop} · {p.province}</Text>
+        <Text style={s.muted}>Boutique : {p.shop} · {p.province}, {p.country}</Text>
         {p.sellerVerified && <Text style={s.sellerBadge}>✓ Vendeur vérifié</Text>}
 
         <View style={s.deliveryBox}>
