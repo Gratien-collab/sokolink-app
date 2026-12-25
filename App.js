@@ -50,7 +50,7 @@ import {
 } from "./data";
 import { supabase, authMessage } from "./supabase";
 import { Alert } from "./alert";
-import { syncShop, sendDocs, accountStatus } from "./backend";
+import { syncShop, sendDocs, accountStatus, loadProducts, saveProduct, setAvailability, removeProduct } from "./backend";
 import AdminReview from "./AdminReview";
 import {
   Btn,
@@ -155,7 +155,22 @@ export default function App() {
       : r.status === "pending" && r.hasDocs ? "pending" : null;
     if (status) setVerification((old) => ({ ...old, status }));
   };
+  const refreshProducts = async () => {
+    const online = await loadProducts(userId).catch(() => null);
+    if (online) setProducts((old) => [...online, ...old.filter((p) => !p.online)]);
+  };
+  const saving = useRef(false);
+  const saveOnline = async (product, id) => {
+    if (saving.current) return false;
+    saving.current = true;
+    const msg = await saveProduct(product, id);
+    saving.current = false;
+    if (msg) Alert.alert("SokoLink", msg);
+    await refreshProducts();
+    return !msg;
+  };
   useEffect(() => {
+    if (screen === "marketplace") refreshProducts();
     if (email && screen === "marketplace") refreshStatus();
   }, [email, screen, tab]);
 
@@ -604,7 +619,11 @@ export default function App() {
     if (scrollRef.current) scrollRef.current.scrollTo({ y: 0, animated: true });
   };
 
-  const toggleAvailable = (p) => {
+  const toggleAvailable = async (p) => {
+    if (p.online && !(await setAvailability(p.id, p.available === false))) {
+      Alert.alert("SokoLink", "Modification non enregistrée.");
+      return;
+    }
     setProducts((old) =>
       old.map((x) => (x.id === p.id ? { ...x, available: x.available === false } : x))
     );
@@ -616,7 +635,11 @@ export default function App() {
       {
         text: "Supprimer",
         style: "destructive",
-        onPress: () => {
+        onPress: async () => {
+          if (p.online && !(await removeProduct(p.id))) {
+            Alert.alert("SokoLink", "Suppression impossible.");
+            return;
+          }
           setProducts((old) => old.filter((x) => x.id !== p.id));
           setFavorites((old) => old.filter((x) => x !== p.id));
           setCart((old) => old.filter((x) => x.id !== p.id));
@@ -658,7 +681,7 @@ export default function App() {
   const choosePhotos = () => pickImages(3, productPhotos, setProductPhotos);
   const chooseDocs = () => pickImages(2, vfPhotos, setVfPhotos);
 
-  const publish = () => {
+  const publish = async () => {
     const pr = parseAmount(productPrice, shopCurrency, false);
     if (!productName.trim()) {
       Alert.alert("Produit", "Saisissez le nom du produit.");
@@ -712,22 +735,11 @@ export default function App() {
     const photos = productPhotos.filter(Boolean).slice(0, 3);
 
     if (editingId) {
-      setProducts((old) =>
-        old.map((p) =>
-          p.id === editingId
-            ? {
-                ...p,
-                name: productName.trim(),
-                price: pr.value,
-                category: productCategory,
-                description: productDescription.trim(),
-                images: photos,
-                delivery: deliveryData,
-                pickup: pickupEnabled
-              }
-            : p
-        )
-      );
+      const edited = {
+        name: productName.trim(), price: pr.value, category: productCategory,
+        description: productDescription.trim(), images: photos, delivery: deliveryData, pickup: pickupEnabled
+      };
+      if (!(await saveOnline(edited, editingId))) return;
       resetProductForm();
       Alert.alert("SokoLink", "Produit modifié.");
       return;
@@ -753,9 +765,9 @@ export default function App() {
       delivery: deliveryData,
       pickup: pickupEnabled
     };
-    setProducts((old) => [product, ...old]);
+    if (!(await saveOnline(product, null))) return;
     resetProductForm();
-    Alert.alert("SokoLink", "Produit ajouté au catalogue sur cet appareil.");
+    Alert.alert("SokoLink", "Produit publié en ligne.");
   };
 
   /* Vérification vendeur (simulée) */
