@@ -28,3 +28,34 @@ export const syncShop = async (shop, phone) => {
     return fail;
   }
 };
+
+const me = async () => (await supabase.auth.getUser()).data?.user;
+
+// Envoie les photos des documents (bucket privé)
+export const sendDocs = async (docType, uris) => {
+  try {
+    const user = await me();
+    if (!user) return false;
+    const type = docType.startsWith("Carte") ? "carte" : docType.startsWith("Passe") ? "passeport" : "registre";
+    for (let i = 0; i < uris.length; i++) {
+      const body = await (await fetch(uris[i])).arrayBuffer();
+      const { error } = await supabase.storage.from("seller-docs")
+        .upload(`${user.id}/${type}-${Date.now()}-${i}.jpg`, body, { contentType: "image/jpeg" });
+      if (error) return false;
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+};
+
+// État de la demande du vendeur et rôle administrateur
+export const accountStatus = async () => {
+  const user = await me();
+  if (!user) return {};
+  const profile = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  const app = await supabase.from("seller_applications").select("status").eq("user_id", user.id)
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const docs = await supabase.storage.from("seller-docs").list(user.id);
+  return { isAdmin: profile.data?.role === "admin", status: app.data?.status, hasDocs: !!docs.data?.length };
+};

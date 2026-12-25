@@ -50,7 +50,8 @@ import {
 } from "./data";
 import { supabase, authMessage } from "./supabase";
 import { Alert } from "./alert";
-import { syncShop } from "./backend";
+import { syncShop, sendDocs, accountStatus } from "./backend";
+import AdminReview from "./AdminReview";
 import {
   Btn,
   Input,
@@ -143,6 +144,20 @@ export default function App() {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [drafts, setDrafts] = useState({});
   const [notifications, setNotifications] = useState([]);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // Lit en ligne la décision de l'équipe
+  const refreshStatus = async () => {
+    const r = await accountStatus().catch(() => ({}));
+    setIsAdmin(!!r.isAdmin);
+    const status = r.status === "approved" ? "verified"
+      : r.status === "rejected" ? "none"
+      : r.status === "pending" && r.hasDocs ? "pending" : null;
+    if (status) setVerification((old) => ({ ...old, status }));
+  };
+  useEffect(() => {
+    if (email && screen === "marketplace") refreshStatus();
+  }, [email, screen, tab]);
 
   const userId = email.trim().toLowerCase() || "local-user";
   const displayName =
@@ -744,7 +759,7 @@ export default function App() {
   };
 
   /* Vérification vendeur (simulée) */
-  const submitVerification = () => {
+  const submitVerification = async () => {
     if (!vfDocType) {
       Alert.alert("Vérification", "Choisissez le type de document.");
       return;
@@ -753,14 +768,14 @@ export default function App() {
       Alert.alert("Vérification", "Ajoutez au moins une photo de votre document.");
       return;
     }
+    if (!(await sendDocs(vfDocType, vfPhotos))) {
+      Alert.alert("Vérification", "Envoi impossible. Vérifiez votre connexion et réessayez.");
+      return;
+    }
     setVerification({ status: "pending", docType: vfDocType, photos: vfPhotos });
     Alert.alert("Vérification", "Documents envoyés. Votre boutique est en attente de vérification.");
   };
 
-  const demoApprove = () => {
-    setVerification((old) => ({ ...old, status: "verified" }));
-    Alert.alert("Mode démonstration", "Boutique marquée comme vérifiée.");
-  };
 
   /* Notifications (dans l'app, sur cet appareil) */
   const notify = (userIds, title, body) => {
@@ -1301,10 +1316,9 @@ export default function App() {
               <View style={[s.notice, s.noticeDemo]}>
                 <Text style={s.noticeTitle}>Mode démonstration</Text>
                 <Text style={s.noticeText}>
-                  Il n'y a pas encore d'équipe de vérification dans cette version. Ce bouton valide votre boutique pour que vous puissiez tester la suite.
+                  L’équipe SokoLink examine vos documents.
                 </Text>
               </View>
-              <Btn title="Valider ma boutique (démonstration)" onPress={demoApprove} />
             </>
           )}
 
@@ -2201,6 +2215,8 @@ export default function App() {
   return (
     <SafeAreaView style={s.safe}>
       <StatusBar barStyle="light-content" translucent />
+
+      {isAdmin && screen === "marketplace" && <AdminReview />}
 
       <ScrollView
         ref={scrollRef}
