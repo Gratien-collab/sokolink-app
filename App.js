@@ -448,7 +448,29 @@ export default function App() {
     else enterApp(pendingAction, "Vendeur");
   };
 
+  // Indique que la connexion est en cours et affiche toute erreur
+  const authBusy = useRef(false);
+  const [authWait, setAuthWait] = useState(false);
   const continueAuth = async () => {
+    if (authBusy.current) return;
+    authBusy.current = true;
+    setAuthWait(true);
+    const slow = setTimeout(() => {
+      authBusy.current = false;
+      setAuthWait(false);
+      Alert.alert("SokoLink", "La connexion ne répond pas. Fermez les autres onglets SokoLink, rechargez la page et réessayez.");
+    }, 20000);
+    try {
+      await runAuth();
+    } catch (e) {
+      Alert.alert("SokoLink", "Erreur de connexion : " + (e?.message || e));
+    }
+    clearTimeout(slow);
+    authBusy.current = false;
+    setAuthWait(false);
+  };
+
+  const runAuth = async () => {
     const mail = email.trim().toLowerCase();
     if (!EMAIL_RE.test(mail)) {
       Alert.alert("SokoLink", "Saisissez une adresse email valide.");
@@ -1282,7 +1304,7 @@ export default function App() {
             </Pressable>
           )}
 
-          <Btn title="Continuer" onPress={continueAuth} />
+          <Btn title={authWait ? "Connexion en cours…" : "Continuer"} onPress={continueAuth} />
           <Pressable
             onPress={() => {
               setAuthMode(signup ? "login" : "signup");
