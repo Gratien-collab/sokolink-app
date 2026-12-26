@@ -56,6 +56,7 @@ import { loadOrders, placeOrder, sellerUpdate, proposeFee, acceptFee, cancelOrde
 import { loadNotifications, readNotifications } from "./backend";
 import AdminReview from "./AdminReview";
 import OrderDetail from "./OrderDetail";
+import Avatar from "./Avatar";
 import {
   Btn,
   Input,
@@ -1741,7 +1742,7 @@ export default function App() {
             >
               <Text style={s.gearText}>⚙</Text>
             </Pressable>
-            <Text style={{ fontSize: 38 }}>👤</Text>
+            <Avatar />
             <Text style={s.actionTitle}>{displayName || "Utilisateur"}</Text>
             <Text style={s.muted}>{email}</Text>
             <Text style={s.selected}>Profil : {role}</Text>
