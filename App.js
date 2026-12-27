@@ -57,6 +57,7 @@ import { loadNotifications, readNotifications } from "./backend";
 import AdminReview from "./AdminReview";
 import OrderDetail from "./OrderDetail";
 import Avatar from "./Avatar";
+import VerifyCode from "./VerifyCode";
 import {
   Btn,
   Input,
@@ -451,6 +452,7 @@ export default function App() {
   };
 
   // Indique que la connexion est en cours et affiche toute erreur
+  const [codeEmail, setCodeEmail] = useState(null);
   const authBusy = useRef(false);
   const [authWait, setAuthWait] = useState(false);
   const continueAuth = async () => {
@@ -507,7 +509,7 @@ export default function App() {
       }
       setPassword("");
       if (!data.session) {
-        Alert.alert("SokoLink", "Compte créé. Confirmez votre adresse email, puis connectez-vous.");
+        setCodeEmail(mail);
         setAuthMode("login");
         return;
       }
@@ -520,6 +522,11 @@ export default function App() {
       return;
     }
     const { data, error } = await supabase.auth.signInWithPassword({ email: mail, password });
+    if (error?.code === "email_not_confirmed") {
+      supabase.auth.resend({ type: "signup", email: mail });
+      setCodeEmail(mail);
+      return;
+    }
     if (error) {
       Alert.alert("SokoLink", authMessage(error));
       return;
@@ -2324,6 +2331,12 @@ export default function App() {
         {screen === "verify" && renderVerify()}
         {screen === "marketplace" && renderMarketplace()}
       </ScrollView>
+
+      <VerifyCode
+        email={codeEmail}
+        onDone={(user) => { setCodeEmail(null); openSession(user); }}
+        onClose={() => setCodeEmail(null)}
+      />
 
       <OrderDetail
         order={orders.find((o) => o.id === openedOrder)}
