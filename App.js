@@ -56,7 +56,7 @@ import { loadOrders, placeOrder, sellerUpdate, proposeFee, acceptFee, cancelOrde
 import { loadNotifications, readNotifications } from "./backend";
 import AdminReview from "./AdminReview";
 import OrderDetail from "./OrderDetail";
-import Avatar from "./Avatar";
+import Avatar, { UserPhoto } from "./Avatar";
 import { MyLocation, MapButton } from "./Maps";
 import VerifyCode from "./VerifyCode";
 import {
@@ -1549,6 +1549,7 @@ export default function App() {
         <Text style={s.price}>{money(p.price, p.currency)}</Text>
         {!available && <Text style={s.refused}>Ce produit est indisponible pour le moment.</Text>}
         <Text style={s.detailText}>{p.description || "Aucune description."}</Text>
+        <UserPhoto userId={p.sellerId} mine={p.sellerId === userId} />
         <Text style={s.muted}>Boutique : {p.shop} · {p.province}, {p.country}</Text>
         {p.sellerVerified && <Text style={s.sellerBadge}>✓ Vendeur vérifié</Text>}
 
@@ -1760,7 +1761,6 @@ export default function App() {
               <Text style={s.gearText}>⚙</Text>
             </Pressable>
             <Avatar />
-            <MyLocation />
             <Text style={s.actionTitle}>{displayName || "Utilisateur"}</Text>
             <Text style={s.muted}>{email}</Text>
             <Text style={s.selected}>Profil : {role}</Text>
@@ -1811,6 +1811,7 @@ export default function App() {
           <Input label="Téléphone" value={phone} onChange={setPhone} keyboard="phone-pad" maxLength={20} />
           <Text style={s.inputLabel}>Email</Text>
           <Text style={s.infoValue}>{email || "—"}</Text>
+          <MyLocation />
 
           <Text style={s.blockTitle}>Pays</Text>
           <TextInput
