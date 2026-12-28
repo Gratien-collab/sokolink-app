@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, Linking } from "react-native";
+import { View, Text, TouchableOpacity, Linking, Platform } from "react-native";
 import * as Location from "expo-location";
 import { supabase } from "./supabase";
 import { Alert } from "./alert";
@@ -12,17 +12,28 @@ const Button = ({ title, onPress, color = "#087a45", text = "#fff" }) => (
 
 const myId = async () => (await supabase.auth.getSession()).data.session?.user?.id;
 
+// Petite carte OpenStreetMap (version web) ; sur mobile, seuls les boutons sont affichés
+function MiniMap({ lat, lng }) {
+  if (Platform.OS !== "web") return null;
+  const box = [lng - 0.006, lat - 0.004, lng + 0.006, lat + 0.004].join(",");
+  return React.createElement("iframe", {
+    title: "Carte",
+    src: `https://www.openstreetmap.org/export/embed.html?bbox=${box}&layer=mapnik&marker=${lat},${lng}`,
+    style: { width: "100%", height: 180, border: 0, borderRadius: 12, marginTop: 8 }
+  });
+}
+
 // Page Compte : activer, mettre à jour ou supprimer sa position
 export function MyLocation() {
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     (async () => {
       const id = await myId();
       if (!id) return;
-      const { data } = await supabase.from("locations").select("user_id").eq("user_id", id).maybeSingle();
-      setSaved(!!data);
+      const { data } = await supabase.from("locations").select("lat,lng").eq("user_id", id).maybeSingle();
+      setSaved(data || null);
     })().catch(() => {});
   }, []);
 
@@ -39,7 +50,7 @@ export function MyLocation() {
           user_id: await myId(), lat: coords.latitude, lng: coords.longitude, updated_at: new Date().toISOString()
         });
         if (error) throw error;
-        setSaved(true);
+        setSaved({ lat: coords.latitude, lng: coords.longitude });
         Alert.alert("SokoLink", "Position enregistrée. Seule la personne liée à une commande en cours peut la voir.");
       }
     } catch (e) {
@@ -51,12 +62,15 @@ export function MyLocation() {
   const remove = async () => {
     const { error } = await supabase.from("locations").delete().eq("user_id", await myId());
     if (error) Alert.alert("SokoLink", "Suppression impossible.");
-    else setSaved(false);
+    else setSaved(null);
   };
 
   return (
     <View style={{ alignSelf: "stretch", marginVertical: 8 }}>
       <Button title={busy ? "Recherche…" : saved ? "📍 Mettre à jour ma position" : "📍 Activer ma position"} onPress={save} />
+      {saved && <MiniMap lat={saved.lat} lng={saved.lng} />}
+      {saved && Platform.OS !== "web" && <Button title="🗺 Voir ma position" color="#e8f3ec" text="#087a45"
+        onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${saved.lat},${saved.lng}`)} />}
       {saved && <Button title="Supprimer ma position" onPress={remove} color="#eef1ef" text="#333" />}
     </View>
   );
@@ -79,9 +93,13 @@ export function MapButton({ order, userId }) {
     return <Text style={{ color: "#666", marginTop: 8 }}>{selling ? "L’acheteur" : "Le vendeur"} n’a pas activé sa position.</Text>;
   }
   return (
-    <Button
-      title={selling ? "🗺 Voir l’acheteur sur la carte" : "🗺 Voir la boutique sur la carte"}
-      onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`)}
-    />
+    <View style={{ alignSelf: "stretch" }}>
+      <Text style={{ fontWeight: "700", marginTop: 8 }}>{selling ? "📍 Position de l’acheteur" : "📍 Position de la boutique"}</Text>
+      <MiniMap lat={place.lat} lng={place.lng} />
+      <Button
+        title="🧭 Lancer l’itinéraire"
+        onPress={() => Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`)}
+      />
+    </View>
   );
 }
