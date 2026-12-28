@@ -4,6 +4,7 @@ import * as Location from "expo-location";
 import { supabase } from "./supabase";
 import { Alert } from "./alert";
 import { UserPhoto } from "./Avatar";
+import PinPicker from "./PinPicker";
 
 const Button = ({ title, onPress, color = "#087a45", text = "#fff" }) => (
   <TouchableOpacity onPress={onPress} style={{ backgroundColor: color, padding: 12, borderRadius: 12, marginTop: 8 }}>
@@ -28,6 +29,14 @@ function MiniMap({ lat, lng }) {
 export function MyLocation() {
   const [saved, setSaved] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [picking, setPicking] = useState(false);
+
+  const savePoint = async ({ lat, lng }) => {
+    const { error } = await supabase.from("locations").upsert({ user_id: await myId(), lat, lng, updated_at: new Date().toISOString() });
+    if (error) return Alert.alert("SokoLink", "Point non enregistré.");
+    setSaved({ lat, lng });
+    setPicking(false);
+  };
 
   useEffect(() => {
     (async () => {
@@ -46,13 +55,16 @@ export function MyLocation() {
       if (status !== "granted") {
         Alert.alert("SokoLink", "Autorisez la localisation dans les réglages pour l’activer.");
       } else {
-        const { coords } = await Location.getCurrentPositionAsync({});
+        const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Highest });
         const { error } = await supabase.from("locations").upsert({
           user_id: await myId(), lat: coords.latitude, lng: coords.longitude, updated_at: new Date().toISOString()
         });
         if (error) throw error;
         setSaved({ lat: coords.latitude, lng: coords.longitude });
-        Alert.alert("SokoLink", "Position enregistrée. Seule la personne liée à une commande en cours peut la voir.");
+        const meters = Math.round(coords.accuracy || 0);
+        Alert.alert("SokoLink", meters > 100
+          ? `Position enregistrée, mais peu précise (environ ${meters} m). Activez le GPS, allez dehors, puis touchez « Mettre à jour ».`
+          : `Position enregistrée (précision : environ ${meters} m). Seule la personne liée à une commande en cours peut la voir.`);
       }
     } catch (e) {
       Alert.alert("SokoLink", "Position non enregistrée. Vérifiez la localisation et la connexion.");
@@ -72,6 +84,8 @@ export function MyLocation() {
       {saved && <MiniMap lat={saved.lat} lng={saved.lng} />}
       {saved && Platform.OS !== "web" && <Button title="🗺 Voir ma position" color="#e8f3ec" text="#087a45"
         onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${saved.lat},${saved.lng}`)} />}
+      <Button title="Placer le repère à la main" onPress={() => setPicking(true)} color="#e8f3ec" text="#087a45" />
+      {picking && <PinPicker start={saved || { lat: -3.3822, lng: 29.3644 }} onSave={savePoint} onClose={() => setPicking(false)} />}
       {saved && <Button title="Supprimer ma position" onPress={remove} color="#eef1ef" text="#333" />}
     </View>
   );

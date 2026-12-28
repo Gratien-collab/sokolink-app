@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { View, Text, TextInput, ScrollView, Pressable, Image } from "react-native";
 import {
@@ -255,8 +256,8 @@ export function BarChart({ data }) {
 
 export function BottomNav({ tab, onSelect }) {
   const items = [
-    ["Accueil", "🏠"], ["Explorer", "🔍"], ["Favoris", "❤️"],
-    ["Messages", "💬"], ["Compte", "👤"]
+    ["Accueil", "home"], ["Explorer", "compass"], ["Favoris", "heart"],
+    ["Messages", "chatbubbles"], ["Compte", "person"]
   ];
   return (
     <View style={s.bottomNav}>
@@ -268,7 +269,7 @@ export function BottomNav({ tab, onSelect }) {
           onPress={() => onSelect(t)}
         >
           <View style={{ paddingHorizontal: 12, paddingVertical: 2, borderRadius: 14, backgroundColor: tab === t ? "#d5ecdd" : "transparent" }}>
-            <Text style={{ fontSize: 19 }}>{icon}</Text>
+            <Ionicons name={tab === t ? icon : icon + "-outline"} size={22} color={tab === t ? "#087a45" : "#555"} />
           </View>
           <Text numberOfLines={1} style={{ fontSize: 11, marginTop: 2, color: tab === t ? "#087a45" : "#555", fontWeight: tab === t ? "700" : "400" }}>{t}</Text>
         </Pressable>
