@@ -255,8 +255,8 @@ export function BarChart({ data }) {
 
 export function BottomNav({ tab, onSelect }) {
   const items = [
-    ["Accueil", "▦"], ["Explorer", "◎"], ["Favoris", "♡"],
-    ["Messages", "✉"], ["Compte", "◉"]
+    ["Accueil", "🏠"], ["Explorer", "🔍"], ["Favoris", "❤️"],
+    ["Messages", "💬"], ["Compte", "👤"]
   ];
   return (
     <View style={s.bottomNav}>
@@ -264,10 +264,13 @@ export function BottomNav({ tab, onSelect }) {
         <Pressable
           key={t}
           accessibilityLabel={t}
-          style={[s.navItem, tab === t && s.navItemActive]}
+          style={{ flex: 1, alignItems: "center" }}
           onPress={() => onSelect(t)}
         >
-          <Text style={[s.navIcon, tab === t && s.navIconActive]}>{icon}</Text>
+          <View style={{ paddingHorizontal: 12, paddingVertical: 2, borderRadius: 14, backgroundColor: tab === t ? "#d5ecdd" : "transparent" }}>
+            <Text style={{ fontSize: 19 }}>{icon}</Text>
+          </View>
+          <Text numberOfLines={1} style={{ fontSize: 11, marginTop: 2, color: tab === t ? "#087a45" : "#555", fontWeight: tab === t ? "700" : "400" }}>{t}</Text>
         </Pressable>
       ))}
     </View>

@@ -129,6 +129,7 @@ export default function App() {
   // Formulaire produit
   const [editingId, setEditingId] = useState(null);
   const [productName, setProductName] = useState("");
+  const [productStock, setProductStock] = useState("1");
   const [productPrice, setProductPrice] = useState("");
   const [productDescription, setProductDescription] = useState("");
   const [productCategory, setProductCategory] = useState("Autres");
@@ -655,6 +656,7 @@ export default function App() {
   const resetProductForm = () => {
     setEditingId(null);
     setProductName("");
+    setProductStock("1");
     setProductPrice("");
     setProductDescription("");
     setProductCategory("Autres");
@@ -669,6 +671,7 @@ export default function App() {
   const startEdit = (p) => {
     setEditingId(p.id);
     setProductName(p.name);
+    setProductStock(String(p.stock ?? 1));
     setProductPrice(String(p.price));
     setProductDescription(p.description || "");
     setProductCategory(p.category);
@@ -745,6 +748,10 @@ export default function App() {
 
   const publish = async () => {
     const pr = parseAmount(productPrice, shopCurrency, false);
+    if (!/^\d{1,6}$/.test(productStock)) {
+      Alert.alert("SokoLink", "Indiquez la quantité en stock (un nombre entier).");
+      return;
+    }
     if (!productName.trim()) {
       Alert.alert("Produit", "Saisissez le nom du produit.");
       return;
@@ -798,7 +805,7 @@ export default function App() {
 
     if (editingId) {
       const edited = {
-        name: productName.trim(), price: pr.value, category: productCategory,
+        name: productName.trim(), stock: Number(productStock), price: pr.value, category: productCategory,
         description: productDescription.trim(), images: photos, delivery: deliveryData, pickup: pickupEnabled
       };
       if (!(await saveOnline(edited, editingId))) return;
@@ -810,6 +817,7 @@ export default function App() {
     const product = {
       id: "p-" + uid(),
       name: productName.trim(),
+      stock: Number(productStock),
       shop: shop.name,
       sellerId: userId,
       sellerVerified: true,
@@ -1974,6 +1982,7 @@ export default function App() {
           <Text style={s.muted}>Boutique : {shop.name} · {shop.province}</Text>
           <View style={{ height: 10 }} />
           <Input label="Nom du produit" value={productName} onChange={setProductName} maxLength={80} />
+          <Input label="Quantité en stock" value={productStock} onChange={setProductStock} keyboard="number-pad" maxLength={6} />
           <Input
             label={"Prix (" + shopCurrency + ")"}
             value={productPrice}
@@ -2319,7 +2328,7 @@ export default function App() {
     <SafeAreaView style={s.safe}>
       <StatusBar barStyle="light-content" translucent />
 
-      {isAdmin && screen === "marketplace" && <AdminReview />}
+      {isAdmin && screen === "marketplace" && tab === "Compte" && <AdminReview />}
 
       <ScrollView
         ref={scrollRef}

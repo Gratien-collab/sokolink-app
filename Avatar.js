@@ -1,8 +1,37 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Image, TouchableOpacity } from "react-native";
+import { View, Text, Image, TouchableOpacity, Platform } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "./supabase";
 import { Alert } from "./alert";
+
+// Sur le web, réduit la photo à 400 px avant l'envoi
+const shrink = (uri) => new Promise((resolve, reject) => {
+  if (Platform.OS !== "web") return resolve(uri);
+  const img = new window.Image();
+  img.onload = () => {
+    const side = Math.min(img.width, img.height);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = Math.min(400, side);
+    canvas.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, canvas.width, canvas.height);
+    resolve(canvas.toDataURL("image/jpeg", 0.8));
+  };
+  img.onerror = reject;
+  img.src = uri;
+});
+
+// Photo d'un autre utilisateur (ou la sienne si mine)
+export function UserPhoto({ userId, mine, size = 56 }) {
+  const [url, setUrl] = useState(null);
+  useEffect(() => {
+    (async () => {
+      const id = mine ? (await supabase.auth.getSession()).data.session?.user?.id : userId;
+      if (!/^[0-9a-f-]{36}$/.test(id || "")) return setUrl(null);
+      const { data } = await supabase.from("avatars").select("url").eq("user_id", id).maybeSingle();
+      setUrl(data?.url || null);
+    })().catch(() => {});
+  }, [userId, mine]);
+  return url ? <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2, marginVertical: 6 }} /> : null;
+}
 
 // Photo de profil : publique, enregistrée dans le compte de l'utilisateur
 export default function Avatar() {
@@ -22,7 +51,7 @@ export default function Avatar() {
       });
       if (!result.canceled) {
         const user = (await supabase.auth.getUser()).data.user;
-        const body = await (await fetch(result.assets[0].uri)).arrayBuffer();
+        const body = await (await fetch(await shrink(result.assets[0].uri))).arrayBuffer();
         const path = `${user.id}/avatar-${Date.now()}.jpg`;
         const files = supabase.storage.from("product-images");
         const up = await files.upload(path, body, { contentType: "image/jpeg" });
@@ -30,6 +59,8 @@ export default function Avatar() {
         const next = files.getPublicUrl(path).data.publicUrl;
         const saved = await supabase.auth.updateUser({ data: { avatar_url: next } });
         if (saved.error) throw saved.error;
+        const shared = await supabase.from("avatars").upsert({ user_id: user.id, url: next });
+        if (shared.error) throw shared.error;
         setUrl(next);
       }
     } catch (e) {

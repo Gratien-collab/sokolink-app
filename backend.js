@@ -69,7 +69,7 @@ export const loadProducts = async (myId) => {
     .select("*, shops!shop_id(name,province,owner_id,countries(name)), product_images(storage_path,position)")
     .order("created_at", { ascending: false });
   if (error) return null;
-  return data.filter((p) => p.shops).map((p) => ({
+  return data.filter((p) => p.shops && !p.deleted).map((p) => ({
     id: p.id,
     online: true,
     name: p.name,
@@ -80,6 +80,7 @@ export const loadProducts = async (myId) => {
     country: p.shops.countries?.name,
     category: p.category,
     price: Number(p.price),
+    stock: p.stock_quantity,
     currency: p.currency,
     emoji: "📦",
     description: p.description || "",
@@ -121,11 +122,11 @@ export const saveProduct = async (p, id) => {
     const row = {
       shop_id: shop.data.id, name: p.name, description: p.description, price: p.price, category: p.category,
       delivery_available: !!d.enabled, delivery_fee: Number(d.fee) || 0,
-      delivery_zone: d.zone || null, delivery_delay: d.days || null, pickup_available: !!p.pickup
+      ...(p.stock !== undefined && { stock_quantity: p.stock }), delivery_zone: d.zone || null, delivery_delay: d.days || null, pickup_available: !!p.pickup
     };
     const query = id
       ? supabase.from("products").update(row).eq("id", id)
-      : supabase.from("products").insert({ ...row, status: "published", stock_quantity: 100 });
+      : supabase.from("products").insert({ ...row, status: "published" });
     const saved = await query.select("id").single();
     if (saved.error) return fail;
 
@@ -144,8 +145,11 @@ export const saveProduct = async (p, id) => {
 export const setAvailability = async (id, available) =>
   !(await supabase.from("products").update({ status: available ? "published" : "draft" }).eq("id", id)).error;
 
-export const removeProduct = async (id) =>
-  !(await supabase.from("products").delete().eq("id", id)).error;
+// Un produit déjà commandé ne peut pas être effacé : on le retire de la vente
+export const removeProduct = async (id) => {
+  if (!(await supabase.from("products").delete().eq("id", id)).error) return true;
+  return !(await supabase.from("products").update({ deleted: true, status: "draft" }).eq("id", id)).error;
+};
 
 /* ---------- Commandes ---------- */
 

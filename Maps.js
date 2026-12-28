@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, Linking, Platform } from "react-native";
 import * as Location from "expo-location";
 import { supabase } from "./supabase";
 import { Alert } from "./alert";
+import { UserPhoto } from "./Avatar";
 
 const Button = ({ title, onPress, color = "#087a45", text = "#fff" }) => (
   <TouchableOpacity onPress={onPress} style={{ backgroundColor: color, padding: 12, borderRadius: 12, marginTop: 8 }}>
@@ -95,6 +96,7 @@ export function MapButton({ order, userId }) {
   return (
     <View style={{ alignSelf: "stretch" }}>
       <Text style={{ fontWeight: "700", marginTop: 8 }}>{selling ? "📍 Position de l’acheteur" : "📍 Position de la boutique"}</Text>
+      <UserPhoto userId={other} />
       <MiniMap lat={place.lat} lng={place.lng} />
       <Button
         title="🧭 Lancer l’itinéraire"
