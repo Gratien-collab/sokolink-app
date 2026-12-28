@@ -57,6 +57,7 @@ import { loadNotifications, readNotifications } from "./backend";
 import AdminReview from "./AdminReview";
 import OrderDetail from "./OrderDetail";
 import Avatar from "./Avatar";
+import { MyLocation, MapButton } from "./Maps";
 import VerifyCode from "./VerifyCode";
 import {
   Btn,
@@ -1585,6 +1586,7 @@ export default function App() {
       <View key={o.id} style={s.orderCard}>
         <Text style={s.actionTitle}>{o.id}</Text>
         <Text style={s.orderLine}>{o.date} · {o.buyerName} · {o.buyerPhone}</Text>
+        <MapButton order={o} userId={userId} />
         {mine.map((i) => (
           <Text key={i.id} style={s.orderLine}>
             • {i.name} × {i.qty} — {i.mode === "delivery" ? "livraison" : "retrait en boutique"}
@@ -1750,6 +1752,7 @@ export default function App() {
               <Text style={s.gearText}>⚙</Text>
             </Pressable>
             <Avatar />
+            <MyLocation />
             <Text style={s.actionTitle}>{displayName || "Utilisateur"}</Text>
             <Text style={s.muted}>{email}</Text>
             <Text style={s.selected}>Profil : {role}</Text>
@@ -2245,6 +2248,7 @@ export default function App() {
               <View key={o.id} style={s.orderCard}>
                 <Text style={s.actionTitle}>Commande {o.id}</Text>
                 <Text style={s.orderLine}>{o.date}</Text>
+                <MapButton order={o} userId={userId} />
                 {o.items.map((i) => (
                   <Text key={i.id} style={s.orderLine}>
                     • {i.name} × {i.qty} — {i.mode === "delivery" ? "livraison" : "retrait : " + i.shop + ", " + i.province}

@@ -33,6 +33,14 @@
     },
     "experiments": {
       "baseUrl": "/sokolink-app"
-    }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SokoLink utilise votre position pour faciliter la livraison."
+        }
+      ]
+    ]
   }
 }
