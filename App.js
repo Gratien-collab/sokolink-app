@@ -1,19 +1,7 @@
 import "./safeStorage";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  SafeAreaView,
-  View,
-  Text,
-  TextInput,
-  ScrollView,
-  Pressable,
-  StyleSheet,
-  StatusBar,
-  BackHandler,
-  Keyboard,
-  Platform,
-  Image
-} from "react-native";
+import { SafeAreaView, View, ScrollView, Pressable, StyleSheet, StatusBar, BackHandler, Keyboard, Platform, Image } from "react-native";
+import { Text, TextInput } from "./i18n";
 
 import {
   ALL_ZONES,
@@ -57,6 +45,8 @@ import { loadNotifications, readNotifications } from "./backend";
 import AdminReview from "./AdminReview";
 import { SellerTrust, AdminReports } from "./Trust";
 import { initPush, removePush } from "./Push";
+import Terms from "./Terms";
+import { LanguagePicker } from "./i18n";
 import { ContactSeller, Inbox } from "./Chat";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OrderDetail from "./OrderDetail";
@@ -1161,6 +1151,7 @@ export default function App() {
 
       <View style={s.section}>
         <Btn title="Créer un compte" onPress={() => openAuth("signup")} />
+        <LanguagePicker />
         <Btn title="Se connecter" color={DARK} onPress={() => openAuth("login")} />
       </View>
 
@@ -1332,7 +1323,10 @@ export default function App() {
             </Pressable>
           )}
 
+          {signup && <Text style={s.muted}>En continuant, vous acceptez les conditions ci-dessous.</Text>}
           <Btn title={authWait ? "Connexion en cours…" : "Continuer"} onPress={continueAuth} />
+          {signup && <Terms />}
+          <LanguagePicker />
           <Pressable
             onPress={() => {
               setAuthMode(signup ? "login" : "signup");
@@ -2340,6 +2334,8 @@ export default function App() {
 
       {isAdmin && screen === "marketplace" && tab === "Compte" && <AdminReview />}
       {isAdmin && screen === "marketplace" && tab === "Compte" && <AdminReports />}
+      {screen === "marketplace" && tab === "Compte" && <Terms />}
+      {screen === "marketplace" && tab === "Compte" && <LanguagePicker />}
 
       <ScrollView
         ref={scrollRef}
