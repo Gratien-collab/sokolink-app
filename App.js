@@ -1901,19 +1901,22 @@ export default function App() {
 
     /* Commandes reçues (vendeur) */
     if (tab === "Reçues") {
-      const list = receivedFilter === "À traiter"
-        ? allReceived.filter((o) => o.status === "Commande reçue")
-        : allReceived;
+      const byFilter = {
+        "À traiter": allReceived.filter((o) => o.status === "Commande reçue"),
+        "En cours": allReceived.filter((o) => !["Commande reçue", "Livrée"].includes(o.status) && !isClosedStatus(o.status)),
+        "Toutes": allReceived
+      };
+      const list = byFilter[receivedFilter];
       return (
         <>
           <Text style={s.blockTitle}>Commandes reçues</Text>
-          <Chips options={["À traiter", "Toutes"]} value={receivedFilter} onChange={setReceivedFilter} />
+          <Chips options={["À traiter", "En cours", "Toutes"]} value={receivedFilter} onChange={setReceivedFilter} />
           <View style={{ height: 12 }} />
           {list.map(renderSellerOrder)}
           {!list.length && (
             <Text style={s.muted}>
-              {receivedFilter === "À traiter"
-                ? "Aucune commande à traiter pour le moment."
+              {receivedFilter === "À traiter" ? "Aucune commande à traiter pour le moment."
+                : receivedFilter === "En cours" ? "Aucune commande en cours pour le moment."
                 : "Aucune commande reçue pour le moment."}
             </Text>
           )}
