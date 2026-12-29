@@ -55,6 +55,7 @@ import { syncShop, sendDocs, accountStatus, loadProducts, saveProduct, setAvaila
 import { loadOrders, placeOrder, sellerUpdate, proposeFee, acceptFee, cancelOrder, receiveOrder } from "./backend";
 import { loadNotifications, readNotifications } from "./backend";
 import AdminReview from "./AdminReview";
+import { SellerTrust, AdminReports } from "./Trust";
 import { ContactSeller, Inbox } from "./Chat";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OrderDetail from "./OrderDetail";
@@ -1563,6 +1564,7 @@ export default function App() {
         <Text style={s.detailText}>{p.description || "Aucune description."}</Text>
         <UserPhoto userId={p.sellerId} mine={p.sellerId === userId} />
         {p.online && p.sellerId !== userId && <ContactSeller userId={userId} sellerId={p.sellerId} shop={p.shop} product={p.name} />}
+        {p.online && p.sellerId !== userId && <SellerTrust sellerId={p.sellerId} />}
         <Text style={s.muted}>Boutique : {p.shop} · {p.province}, {p.country}</Text>
         {p.sellerVerified && <Text style={s.sellerBadge}>✓ Vendeur vérifié</Text>}
 
@@ -2332,6 +2334,7 @@ export default function App() {
       <StatusBar barStyle="light-content" translucent />
 
       {isAdmin && screen === "marketplace" && tab === "Compte" && <AdminReview />}
+      {isAdmin && screen === "marketplace" && tab === "Compte" && <AdminReports />}
 
       <ScrollView
         ref={scrollRef}
