@@ -1,3 +1,4 @@
+import { UnreadBadge } from "./Chat";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { View, Text, TextInput, ScrollView, Pressable, Image } from "react-native";
@@ -272,6 +273,7 @@ export function BottomNav({ tab, onSelect }) {
             <Ionicons name={tab === t ? icon : icon + "-outline"} size={22} color={tab === t ? "#087a45" : "#555"} />
           </View>
           <Text numberOfLines={1} style={{ fontSize: 11, marginTop: 2, color: tab === t ? "#087a45" : "#555", fontWeight: tab === t ? "700" : "400" }}>{t}</Text>
+          {t === "Messages" && <UnreadBadge />}
         </Pressable>
       ))}
     </View>

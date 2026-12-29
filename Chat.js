@@ -38,6 +38,11 @@ function Thread({ other, title, draft, onClose }) {
   const [text, setText] = useState(draft || "");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Marque comme lus les messages reçus dans cette conversation
+  const pending = list.some((m) => m.sender_id === other && m.recipient_id === userId && m.read_at === null);
+  useEffect(() => {
+    if (pending) supabase.rpc("mark_read", { p_from: other }).then(load);
+  }, [pending, other, load]);
   const send = async () => {
     if (!text.trim() || busy) return;
     setBusy(true);
@@ -88,7 +93,8 @@ export function Inbox() {
   list.forEach((m) => {
     const mine = m.sender_id === userId;
     const other = mine ? m.recipient_id : m.sender_id;
-    if (!chats.has(other)) chats.set(other, { other, name: mine ? m.recipient_name : m.sender_name, last: m.body });
+    if (!chats.has(other)) chats.set(other, { other, name: mine ? m.recipient_name : m.sender_name, last: m.body, unread: 0 });
+    if (!mine && m.read_at === null) chats.get(other).unread += 1;
   });
   return (
     <View style={{ marginVertical: 12 }}>
@@ -97,11 +103,24 @@ export function Inbox() {
       {!error && !chats.size && <Text>Aucun message.</Text>}
       {[...chats.values()].map((c) => (
         <TouchableOpacity key={c.other} onPress={() => setOpen(c)} style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: "#eee" }}>
-          <Text style={{ fontWeight: "700" }}>{c.name}</Text>
-          <Text numberOfLines={1}>{c.last}</Text>
+          <Text style={{ fontWeight: c.unread ? "700" : "400" }}>{c.name}{c.unread ? `  🟢 ${c.unread} non lu${c.unread > 1 ? "s" : ""}` : ""}</Text>
+          <Text numberOfLines={1} style={{ fontWeight: c.unread ? "700" : "400", color: c.unread ? "#111" : "#777" }}>{c.last}</Text>
         </TouchableOpacity>
       ))}
       {open && <Thread userId={userId} other={open.other} title={open.name} onClose={() => setOpen(null)} />}
+    </View>
+  );
+}
+
+// Pastille rouge sur l'onglet Messages
+export function UnreadBadge() {
+  const userId = useAuthId();
+  const { list } = useMessages(userId);
+  const n = list.filter((m) => m.recipient_id === userId && m.read_at === null).length;
+  if (!n) return null;
+  return (
+    <View style={{ position: "absolute", top: -2, right: "18%", minWidth: 18, paddingHorizontal: 4, borderRadius: 9, backgroundColor: "#d32f2f", alignItems: "center" }}>
+      <Text style={{ color: "#fff", fontSize: 11, fontWeight: "700" }}>{n > 99 ? "99+" : n}</Text>
     </View>
   );
 }
