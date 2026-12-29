@@ -56,6 +56,7 @@ import { loadOrders, placeOrder, sellerUpdate, proposeFee, acceptFee, cancelOrde
 import { loadNotifications, readNotifications } from "./backend";
 import AdminReview from "./AdminReview";
 import { SellerTrust, AdminReports } from "./Trust";
+import { initPush, removePush } from "./Push";
 import { ContactSeller, Inbox } from "./Chat";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OrderDetail from "./OrderDetail";
@@ -218,6 +219,7 @@ export default function App() {
   }, [email, screen, tab]);
 
   const userId = email.trim().toLowerCase() || "local-user";
+  useEffect(() => initPush(), []);
   const displayName =
     name.trim() || (email.includes("@") ? email.split("@")[0] : email.trim());
   const selectedProduct = products.find((p) => p.id === selectedId) || null;
@@ -583,7 +585,7 @@ export default function App() {
     // Produits, commandes et notifications restent partagés : ils jouent le rôle du serveur.
     const mail = email.trim().toLowerCase();
     if (mail) setProfiles((old) => ({ ...old, [mail]: snapshot() }));
-    supabase.auth.signOut();
+    removePush().catch(() => {}).finally(() => supabase.auth.signOut());
     setRole("");
     setName("");
     setPhone("");

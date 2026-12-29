@@ -17,7 +17,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./sokolink-icon.png",
         "backgroundColor": "#087A45"
-      }
+      },
+      "googleServicesFile": "./google-services.json"
     },
     "extra": {
       "eas": {
@@ -40,7 +41,8 @@
         {
           "locationWhenInUsePermission": "SokoLink utilise votre position pour faciliter la livraison."
         }
-      ]
+      ],
+      "expo-notifications"
     ]
   }
 }

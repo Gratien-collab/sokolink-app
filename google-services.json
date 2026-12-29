@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "695054911238",
+    "project_id": "sokolink-8276e",
+    "storage_bucket": "sokolink-8276e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:695054911238:android:c64737170160822f27c087",
+        "android_client_info": {
+          "package_name": "com.sokolink.marketplace"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAOF2p4JRbLXdRawJCt7KlwqbA2iWiGw-k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
