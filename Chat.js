@@ -5,6 +5,15 @@ import { supabase } from "./supabase";
 const green = { backgroundColor: "#087a45", borderRadius: 10, padding: 12, alignItems: "center", marginVertical: 6 };
 const white = { color: "#fff", fontWeight: "700" };
 
+// Identifiant Supabase (uuid) : dans App.js, userId est l'email, que la base refuse
+function useAuthId() {
+  const [id, setId] = useState(null);
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setId(data.session?.user.id || null));
+  }, []);
+  return id;
+}
+
 // Recharge toutes les 8 secondes tant que l'écran est affiché
 function useMessages(userId) {
   const [list, setList] = useState([]);
@@ -23,7 +32,8 @@ function useMessages(userId) {
   return { list, error, load };
 }
 
-function Thread({ userId, other, title, draft, onClose }) {
+function Thread({ other, title, draft, onClose }) {
+  const userId = useAuthId();
   const { list, error, load } = useMessages(userId);
   const [text, setText] = useState(draft || "");
   const [busy, setBusy] = useState(false);
@@ -49,7 +59,7 @@ function Thread({ userId, other, title, draft, onClose }) {
             </View>
           ))}
         </ScrollView>
-        {(error || failed) && <Text style={{ color: "#b00020" }}>Connexion faible. Votre message n'est pas perdu, réessayez.</Text>}
+        {(error || failed) && <Text style={{ color: "#b00020" }}>Envoi ou chargement impossible. Votre texte est gardé, réessayez.</Text>}
         <TextInput value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Votre message" style={{ borderWidth: 1, borderColor: "#ccc", borderRadius: 10, padding: 10, maxHeight: 100 }} />
         <TouchableOpacity onPress={send} style={green}><Text style={white}>{busy ? "Envoi…" : "Envoyer"}</Text></TouchableOpacity>
       </KeyboardAvoidingView>
@@ -57,7 +67,8 @@ function Thread({ userId, other, title, draft, onClose }) {
   );
 }
 
-export function ContactSeller({ userId, sellerId, shop, product }) {
+export function ContactSeller({ sellerId, shop, product }) {
+  const userId = useAuthId();
   const [open, setOpen] = useState(false);
   if (!userId) return null;
   return (
@@ -68,7 +79,8 @@ export function ContactSeller({ userId, sellerId, shop, product }) {
   );
 }
 
-export function Inbox({ userId }) {
+export function Inbox() {
+  const userId = useAuthId();
   const { list, error } = useMessages(userId);
   const [open, setOpen] = useState(null);
   if (!userId) return <Text>Connectez-vous pour voir vos messages.</Text>;
