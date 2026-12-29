@@ -55,6 +55,8 @@ import { syncShop, sendDocs, accountStatus, loadProducts, saveProduct, setAvaila
 import { loadOrders, placeOrder, sellerUpdate, proposeFee, acceptFee, cancelOrder, receiveOrder } from "./backend";
 import { loadNotifications, readNotifications } from "./backend";
 import AdminReview from "./AdminReview";
+import { ContactSeller, Inbox } from "./Chat";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import OrderDetail from "./OrderDetail";
 import Avatar, { UserPhoto } from "./Avatar";
 import { MyLocation, MapButton } from "./Maps";
@@ -107,6 +109,7 @@ export default function App() {
   const [category, setCategory] = useState("Tout");
   const [tab, setTab] = useState("Accueil");
   const [products, setProducts] = useState(seedProducts);
+  const [netError, setNetError] = useState(false);
   const [favorites, setFavorites] = useState([]);
   const [cart, setCart] = useState([]);
   const [modes, setModes] = useState({});
@@ -165,7 +168,11 @@ export default function App() {
   };
   const refreshProducts = async () => {
     const online = await loadProducts(userId).catch(() => null);
-    if (online) setProducts((old) => [...online, ...old.filter((p) => !p.online)]);
+    setNetError(!online);
+    // Hors ligne : on montre les derniers produits enregistrés sur le téléphone
+    const list = online || JSON.parse((await AsyncStorage.getItem("sokolink:products").catch(() => null)) || "null");
+    if (list) setProducts((old) => [...list, ...old.filter((p) => !p.online)]);
+    if (online) AsyncStorage.setItem("sokolink:products", JSON.stringify(online.slice(0, 100))).catch(() => {});
   };
   const refreshOrders = async () => {
     const online = await loadOrders(userId).catch(() => null);
@@ -1496,6 +1503,11 @@ export default function App() {
         </View>
       </View>
       <Text style={s.marketSubtitle}>📍 {selectedMarket}</Text>
+      {netError && showSearch && (
+        <TouchableOpacity onPress={refreshProducts} style={{ padding: 10, alignItems: "center" }}>
+          <Text style={s.refused}>Connexion faible ou absente. Toucher ici pour réessayer.</Text>
+        </TouchableOpacity>
+      )}
       {showSearch && (
         <TextInput
           value={search}
@@ -1550,6 +1562,7 @@ export default function App() {
         {!available && <Text style={s.refused}>Ce produit est indisponible pour le moment.</Text>}
         <Text style={s.detailText}>{p.description || "Aucune description."}</Text>
         <UserPhoto userId={p.sellerId} mine={p.sellerId === userId} />
+        {p.online && p.sellerId !== userId && <ContactSeller userId={userId} sellerId={p.sellerId} shop={p.shop} product={p.name} />}
         <Text style={s.muted}>Boutique : {p.shop} · {p.province}, {p.country}</Text>
         {p.sellerVerified && <Text style={s.sellerBadge}>✓ Vendeur vérifié</Text>}
 
@@ -1733,18 +1746,7 @@ export default function App() {
     }
 
     if (tab === "Messages") {
-      return (
-        <>
-          <Text style={s.blockTitle}>Messages</Text>
-          <View style={s.emptyCard}>
-            <Text style={{ fontSize: 36 }}>💬</Text>
-            <Text style={s.actionTitle}>Messagerie de démonstration</Text>
-            <Text style={[s.muted, { textAlign: "center" }]}>
-              La messagerie vendeur-acheteur sera connectée avec le serveur.
-            </Text>
-          </View>
-        </>
-      );
+      return <Inbox userId={userId} />;
     }
 
     /* Compte : menu réduit */

@@ -1,0 +1,95 @@
+import React, { useState, useEffect, useCallback } from "react";
+import { View, Text, TextInput, TouchableOpacity, Modal, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { supabase } from "./supabase";
+
+const green = { backgroundColor: "#087a45", borderRadius: 10, padding: 12, alignItems: "center", marginVertical: 6 };
+const white = { color: "#fff", fontWeight: "700" };
+
+// Recharge toutes les 8 secondes tant que l'écran est affiché
+function useMessages(userId) {
+  const [list, setList] = useState([]);
+  const [error, setError] = useState(false);
+  const load = useCallback(async () => {
+    if (!userId) return setList([]);
+    const r = await supabase.from("messages").select("*").order("created_at", { ascending: false }).limit(300);
+    setError(!!r.error);
+    if (!r.error) setList(r.data.filter((m) => m.sender_id === userId || m.recipient_id === userId));
+  }, [userId]);
+  useEffect(() => {
+    load();
+    const t = setInterval(load, 8000);
+    return () => clearInterval(t);
+  }, [load]);
+  return { list, error, load };
+}
+
+function Thread({ userId, other, title, draft, onClose }) {
+  const { list, error, load } = useMessages(userId);
+  const [text, setText] = useState(draft || "");
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const send = async () => {
+    if (!text.trim() || busy) return;
+    setBusy(true);
+    const r = await supabase.from("messages").insert({ sender_id: userId, recipient_id: other, body: text.trim() });
+    setBusy(false);
+    setFailed(!!r.error);
+    if (!r.error) { setText(""); load(); }
+  };
+  const thread = list.filter((m) => m.sender_id === other || m.recipient_id === other).reverse();
+  return (
+    <Modal visible animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "#fff", padding: 14, paddingTop: 44 }}>
+        <TouchableOpacity onPress={onClose}><Text style={{ color: "#087a45", fontWeight: "700", paddingVertical: 8 }}>‹ Retour</Text></TouchableOpacity>
+        <Text style={{ fontSize: 18, fontWeight: "700" }}>{title}</Text>
+        <ScrollView style={{ flex: 1 }} ref={(r) => r && r.scrollToEnd({ animated: false })}>
+          {thread.map((m) => (
+            <View key={m.id} style={{ alignSelf: m.sender_id === userId ? "flex-end" : "flex-start", maxWidth: "80%", backgroundColor: m.sender_id === userId ? "#dcf2e4" : "#f0f0f0", borderRadius: 12, padding: 10, marginVertical: 4 }}>
+              <Text>{m.body}</Text>
+            </View>
+          ))}
+        </ScrollView>
+        {(error || failed) && <Text style={{ color: "#b00020" }}>Connexion faible. Votre message n'est pas perdu, réessayez.</Text>}
+        <TextInput value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Votre message" style={{ borderWidth: 1, borderColor: "#ccc", borderRadius: 10, padding: 10, maxHeight: 100 }} />
+        <TouchableOpacity onPress={send} style={green}><Text style={white}>{busy ? "Envoi…" : "Envoyer"}</Text></TouchableOpacity>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+export function ContactSeller({ userId, sellerId, shop, product }) {
+  const [open, setOpen] = useState(false);
+  if (!userId) return null;
+  return (
+    <>
+      <TouchableOpacity onPress={() => setOpen(true)} style={green}><Text style={white}>Contacter le vendeur</Text></TouchableOpacity>
+      {open && <Thread userId={userId} other={sellerId} title={shop} draft={"Bonjour, je suis intéressé par « " + product + " »."} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+export function Inbox({ userId }) {
+  const { list, error } = useMessages(userId);
+  const [open, setOpen] = useState(null);
+  if (!userId) return <Text>Connectez-vous pour voir vos messages.</Text>;
+  const chats = new Map();
+  list.forEach((m) => {
+    const mine = m.sender_id === userId;
+    const other = mine ? m.recipient_id : m.sender_id;
+    if (!chats.has(other)) chats.set(other, { other, name: mine ? m.recipient_name : m.sender_name, last: m.body });
+  });
+  return (
+    <View style={{ marginVertical: 12 }}>
+      <Text style={{ fontSize: 18, fontWeight: "700" }}>Messages</Text>
+      {error && <Text style={{ color: "#b00020" }}>Messages indisponibles pour le moment.</Text>}
+      {!error && !chats.size && <Text>Aucun message.</Text>}
+      {[...chats.values()].map((c) => (
+        <TouchableOpacity key={c.other} onPress={() => setOpen(c)} style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: "#eee" }}>
+          <Text style={{ fontWeight: "700" }}>{c.name}</Text>
+          <Text numberOfLines={1}>{c.last}</Text>
+        </TouchableOpacity>
+      ))}
+      {open && <Thread userId={userId} other={open.other} title={open.name} onClose={() => setOpen(null)} />}
+    </View>
+  );
+}

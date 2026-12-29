@@ -1,3 +1,4 @@
+import { shrink } from "./shrink";
 import { supabase } from "./supabase";
 
 // Crée ou met à jour la boutique de l'utilisateur connecté dans Supabase.
@@ -38,7 +39,7 @@ export const sendDocs = async (docType, uris) => {
     if (!user) return false;
     const type = docType.startsWith("Carte") ? "carte" : docType.startsWith("Passe") ? "passeport" : "registre";
     for (let i = 0; i < uris.length; i++) {
-      const body = await (await fetch(uris[i])).arrayBuffer();
+      const body = await (await fetch(await shrink(uris[i]))).arrayBuffer();
       const { error } = await supabase.storage.from("seller-docs")
         .upload(`${user.id}/${type}-${Date.now()}-${i}.jpg`, body, { contentType: "image/jpeg" });
       if (error) return false;
@@ -111,7 +112,7 @@ export const saveProduct = async (p, id) => {
         paths.push(uri.split("/product-images/")[1]);
         continue;
       }
-      const body = await (await fetch(uri)).arrayBuffer();
+      const body = await (await fetch(await shrink(uri))).arrayBuffer();
       const path = `${user.id}/${Date.now()}-${i}.jpg`;
       const up = await supabase.storage.from("product-images").upload(path, body, { contentType: "image/jpeg" });
       if (up.error) return fail;
