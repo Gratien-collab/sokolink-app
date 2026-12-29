@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Image, TouchableOpacity, Platform } from "react-native";
+import { View, Text, Image, TouchableOpacity, Platform, Modal } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "./supabase";
 import { Alert } from "./alert";
@@ -19,10 +19,24 @@ const shrink = (uri) => new Promise((resolve, reject) => {
   img.src = uri;
 });
 
+// Photo en grand ; un appui la ferme
+function Viewer({ url, open, onClose }) {
+  return (
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose}>
+      <TouchableOpacity activeOpacity={1} onPress={onClose} style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.92)", alignItems: "center", justifyContent: "center", padding: 16 }}>
+        <Image source={{ uri: url }} resizeMode="contain" style={{ width: "100%", maxWidth: 500, aspectRatio: 1 }} />
+        <Text style={{ color: "#fff", fontWeight: "700", fontSize: 16, marginTop: 20 }}>Fermer</Text>
+      </TouchableOpacity>
+    </Modal>
+  );
+}
+
 // Photo d'un autre utilisateur (ou la sienne si mine)
 export function UserPhoto({ userId, mine, size = 56 }) {
   const [url, setUrl] = useState(null);
+  const [open, setOpen] = useState(false);
   useEffect(() => {
+    setOpen(false);
     (async () => {
       const id = mine ? (await supabase.auth.getSession()).data.session?.user?.id : userId;
       if (!/^[0-9a-f-]{36}$/.test(id || "")) return setUrl(null);
@@ -30,13 +44,22 @@ export function UserPhoto({ userId, mine, size = 56 }) {
       setUrl(data?.url || null);
     })().catch(() => {});
   }, [userId, mine]);
-  return url ? <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2, marginVertical: 6 }} /> : null;
+  if (!url) return null;
+  return (
+    <>
+      <TouchableOpacity onPress={() => setOpen(true)} style={{ alignSelf: "flex-start" }} accessibilityLabel="Voir la photo de profil">
+        <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: size / 2, marginVertical: 6 }} />
+      </TouchableOpacity>
+      <Viewer url={url} open={open} onClose={() => setOpen(false)} />
+    </>
+  );
 }
 
 // Photo de profil : publique, enregistrée dans le compte de l'utilisateur
 export default function Avatar() {
   const [url, setUrl] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setUrl(data.session?.user?.user_metadata?.avatar_url || null));
@@ -70,13 +93,18 @@ export default function Avatar() {
   };
 
   return (
-    <TouchableOpacity onPress={choose} style={{ alignItems: "center" }} accessibilityLabel="Changer la photo de profil">
-      <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: "#e8f3ec", overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
-        {url ? <Image source={{ uri: url }} style={{ width: 88, height: 88 }} /> : <Text style={{ fontSize: 38 }}>👤</Text>}
-      </View>
-      <Text style={{ color: "#087a45", fontWeight: "700", marginVertical: 6 }}>
-        {busy ? "Envoi…" : url ? "Changer la photo" : "Ajouter une photo"}
-      </Text>
-    </TouchableOpacity>
+    <View style={{ alignItems: "center" }}>
+      <TouchableOpacity onPress={url ? () => setOpen(true) : choose} accessibilityLabel={url ? "Voir la photo de profil" : "Ajouter une photo de profil"}>
+        <View style={{ width: 88, height: 88, borderRadius: 44, backgroundColor: "#e8f3ec", overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
+          {url ? <Image source={{ uri: url }} style={{ width: 88, height: 88 }} /> : <Text style={{ fontSize: 38 }}>👤</Text>}
+        </View>
+      </TouchableOpacity>
+      <TouchableOpacity onPress={choose} disabled={busy} style={{ borderWidth: 1, borderColor: "#087a45", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 8, marginVertical: 8 }}>
+        <Text style={{ color: "#087a45", fontWeight: "700" }}>
+          {busy ? "Envoi…" : url ? "Changer la photo" : "Ajouter une photo"}
+        </Text>
+      </TouchableOpacity>
+      <Viewer url={url} open={open} onClose={() => setOpen(false)} />
+    </View>
   );
 }
