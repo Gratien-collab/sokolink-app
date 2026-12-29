@@ -85,6 +85,10 @@ export default function Avatar() {
         const shared = await supabase.from("avatars").upsert({ user_id: user.id, url: next });
         if (shared.error) throw shared.error;
         setUrl(next);
+        // Supprime les anciennes photos de profil ; un échec n'annule pas la nouvelle
+        const { data: list } = await files.list(user.id, { limit: 100, search: "avatar-" });
+        const olds = (list || []).map((f) => `${user.id}/${f.name}`).filter((p) => p !== path && p.includes("/avatar-"));
+        if (olds.length) await files.remove(olds).catch(() => {});
       }
     } catch (e) {
       Alert.alert("SokoLink", "Photo non enregistrée. Vérifiez votre connexion.");
