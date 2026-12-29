@@ -43,6 +43,18 @@ function Thread({ other, title, draft, onClose }) {
   useEffect(() => {
     if (pending) supabase.rpc("mark_read", { p_from: other }).then(load);
   }, [pending, other, load]);
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => {
+    if (!userId) return;
+    supabase.from("blocks").select("blocked_id").eq("blocker_id", userId).eq("blocked_id", other)
+      .then((r) => setBlocked(!!r.data?.length));
+  }, [userId, other]);
+  const toggleBlock = async () => {
+    const r = blocked
+      ? await supabase.from("blocks").delete().eq("blocker_id", userId).eq("blocked_id", other)
+      : await supabase.from("blocks").insert({ blocker_id: userId, blocked_id: other });
+    if (!r.error) { setBlocked(!blocked); setFailed(false); }
+  };
   const send = async () => {
     if (!text.trim() || busy) return;
     setBusy(true);
@@ -57,6 +69,8 @@ function Thread({ other, title, draft, onClose }) {
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "#fff", padding: 14, paddingTop: 44 }}>
         <TouchableOpacity onPress={onClose}><Text style={{ color: "#087a45", fontWeight: "700", paddingVertical: 8 }}>‹ Retour</Text></TouchableOpacity>
         <Text style={{ fontSize: 18, fontWeight: "700" }}>{title}</Text>
+        <TouchableOpacity onPress={toggleBlock}><Text style={{ color: "#b00020", paddingVertical: 8 }}>{blocked ? "Débloquer cette personne" : "Bloquer cette personne"}</Text></TouchableOpacity>
+        {blocked && <Text>Vous avez bloqué cette personne : aucun message ne peut être envoyé.</Text>}
         <ScrollView style={{ flex: 1 }} ref={(r) => r && r.scrollToEnd({ animated: false })}>
           {thread.map((m) => (
             <View key={m.id} style={{ alignSelf: m.sender_id === userId ? "flex-end" : "flex-start", maxWidth: "80%", backgroundColor: m.sender_id === userId ? "#dcf2e4" : "#f0f0f0", borderRadius: 12, padding: 10, marginVertical: 4 }}>
