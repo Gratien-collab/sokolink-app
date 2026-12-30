@@ -1,3 +1,4 @@
+import { Raw } from "./i18n";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, TouchableOpacity, Modal, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
 import { Text, TextInput } from "./i18n";
@@ -79,13 +80,13 @@ function Thread({ other, title, draft, onClose }) {
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: "#fff", padding: 14, paddingTop: 44 }}>
         <TouchableOpacity onPress={onClose}><Text style={{ color: "#087a45", fontWeight: "700", paddingVertical: 8 }}>‹ Retour</Text></TouchableOpacity>
-        <Text style={{ fontSize: 18, fontWeight: "700" }}>{title}</Text>
+        <Text style={{ fontSize: 18, fontWeight: "700" }}><Raw>{title}</Raw></Text>
         <TouchableOpacity onPress={toggleBlock}><Text style={{ color: "#b00020", paddingVertical: 8 }}>{blocked ? "Débloquer cette personne" : "Bloquer cette personne"}</Text></TouchableOpacity>
         {blocked && <Text>Vous avez bloqué cette personne : aucun message ne peut être envoyé.</Text>}
         <ScrollView style={{ flex: 1 }} ref={(r) => r && r.scrollToEnd({ animated: false })}>
           {thread.map((m) => (
             <View key={m.id} style={{ alignSelf: m.sender_id === userId ? "flex-end" : "flex-start", maxWidth: "80%", backgroundColor: m.sender_id === userId ? "#dcf2e4" : "#f0f0f0", borderRadius: 12, padding: 10, marginVertical: 4 }}>
-              <Text>{m.body}</Text>
+              <Text><Raw>{m.body}</Raw></Text>
             </View>
           ))}
         </ScrollView>
@@ -128,8 +129,8 @@ export function Inbox() {
       {!error && !chats.size && <Text>Aucun message.</Text>}
       {[...chats.values()].map((c) => (
         <TouchableOpacity key={c.other} onPress={() => setOpen(c)} style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: "#eee" }}>
-          <Text style={{ fontWeight: c.unread ? "700" : "400" }}>{c.name}{c.unread ? `  🟢 ${c.unread} non lu${c.unread > 1 ? "s" : ""}` : ""}</Text>
-          <Text numberOfLines={1} style={{ fontWeight: c.unread ? "700" : "400", color: c.unread ? "#111" : "#777" }}>{c.last}</Text>
+          <Text style={{ fontWeight: c.unread ? "700" : "400" }}><Raw>{c.name}</Raw>{c.unread ? `  🟢 ${c.unread} non lu${c.unread > 1 ? "s" : ""}` : ""}</Text>
+          <Text numberOfLines={1} style={{ fontWeight: c.unread ? "700" : "400", color: c.unread ? "#111" : "#777" }}><Raw>{c.last}</Raw></Text>
         </TouchableOpacity>
       ))}
       {open && <Thread userId={userId} other={open.other} title={open.name} onClose={() => setOpen(null)} />}

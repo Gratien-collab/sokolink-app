@@ -1,3 +1,4 @@
+import { Raw } from "./i18n";
 import { UnreadBadge } from "./Chat";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
@@ -113,9 +114,9 @@ export function ProductCard({ product, favorite, onOpen, onFavorite, onAdd }) {
           </View>
         )}
       </View>
-      <Text style={s.productName} numberOfLines={2}>{product.name}</Text>
+      <Text style={s.productName} numberOfLines={2}><Raw>{product.name}</Raw></Text>
       <Text style={s.shopName} numberOfLines={1}>
-        {product.shop} · {product.province}, {product.country}
+        <Raw>{product.shop}</Raw> · {product.province}, {product.country}
       </Text>
       {product.sellerVerified && <Text style={s.sellerBadge}>✓ Vendeur vérifié</Text>}
       <Text style={s.price}>{money(product.price, product.currency)}</Text>
@@ -153,7 +154,7 @@ export function ManageCard({ product, onEdit, onToggle, onDelete }) {
           )}
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={s.actionTitle} numberOfLines={2}>{product.name}</Text>
+          <Text style={s.actionTitle} numberOfLines={2}><Raw>{product.name}</Raw></Text>
           <Text style={s.price}>{money(product.price, product.currency)}</Text>
           <Text style={[s.stockBadge, !available && s.stockBadgeOff]}>
             {available ? "Disponible" : "Indisponible"}
@@ -219,7 +220,7 @@ export function DeliveryInfo({ order }) {
       ) : (
         <Text style={s.muted}>Date et livreur : communiqués par le vendeur à l'acceptation.</Text>
       )}
-      {order.carrier ? <Text style={s.orderLine}>Livreur : {order.carrier}</Text> : null}
+      {order.carrier ? <Text style={s.orderLine}>Livreur : <Raw>{order.carrier}</Raw></Text> : null}
     </View>
   );
 }

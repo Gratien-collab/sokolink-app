@@ -1,3 +1,4 @@
+import { Raw } from "./i18n";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, TouchableOpacity } from "react-native";
 import { Text, TextInput } from "./i18n";
@@ -29,8 +30,8 @@ export default function AdminUsers() {
       {!!info && <Text>{info}</Text>}
       {!users ? <Text>Liste indisponible.</Text> : users.map((u) => (
         <View key={u.id} style={{ paddingVertical: 8, borderBottomWidth: 1, borderColor: "#ddd" }}>
-          <Text style={{ fontWeight: "700" }}>{u.full_name || "Sans nom"}{u.banned ? " (banni)" : ""}</Text>
-          <Text>{u.email}</Text>
+          <Text style={{ fontWeight: "700" }}><Raw>{u.full_name || "Sans nom"}</Raw>{u.banned ? " (banni)" : ""}</Text>
+          <Text><Raw>{u.email}</Raw></Text>
           <TouchableOpacity onPress={() => toggle(u)}>
             <Text style={{ color: u.banned ? "#087a45" : "#b00020", fontWeight: "700", paddingVertical: 6 }}>
               {confirm === u.id ? "Toucher encore pour confirmer" : u.banned ? "Débannir" : "Bannir"}

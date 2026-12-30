@@ -1,3 +1,4 @@
+import { Raw } from "./i18n";
 import React, { useState } from "react";
 import { Modal, View, TouchableOpacity } from "react-native";
 import { Text, TextInput } from "./i18n";
@@ -43,7 +44,7 @@ export default function VerifyCode({ email, onDone, onClose }) {
     <Modal visible animationType="slide" onRequestClose={onClose}>
       <View style={{ flex: 1, justifyContent: "center", padding: 24, backgroundColor: "#f5f7f6" }}>
         <Text style={{ fontSize: 22, fontWeight: "700", color: "#087a45" }}>Confirmez votre email</Text>
-        <Text style={{ marginVertical: 12 }}>Tapez le code envoyé à {email}, ou touchez le lien dans ce message. Regardez aussi les spams.</Text>
+        <Text style={{ marginVertical: 12 }}>Tapez le code envoyé à <Raw>{email}</Raw>, ou touchez le lien dans ce message. Regardez aussi les spams.</Text>
         <TextInput
           value={code}
           onChangeText={(v) => setCode(v.replace(/\D/g, ""))}

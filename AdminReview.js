@@ -1,3 +1,4 @@
+import { Raw } from "./i18n";
 import React, { useState } from "react";
 import { Modal, View, ScrollView, Image, TouchableOpacity, SafeAreaView } from "react-native";
 import { Text } from "./i18n";
@@ -52,7 +53,7 @@ export default function AdminReview() {
             {list && !list.length && <Text style={{ marginTop: 16 }}>Aucune demande en attente.</Text>}
             {(list || []).map((a) => (
               <View key={a.id} style={{ marginTop: 20 }}>
-                <Text style={{ fontSize: 18, fontWeight: "700" }}>{a.shop_name}</Text>
+                <Text style={{ fontSize: 18, fontWeight: "700" }}><Raw>{a.shop_name}</Raw></Text>
                 <Text>{a.province} · {a.contact_phone}</Text>
                 {!a.docs.length && <Text>Aucun document envoyé.</Text>}
                 {a.docs.map((u) => (

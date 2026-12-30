@@ -3,7 +3,10 @@ import { Text as RNText, TextInput as RNTextInput, View, TouchableOpacity } from
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 // Traductions : la clé est le texte français exact. Un texte absent reste en français.
+import SW from "./sw";
+
 const EN = {
+ "Frais :": "Fee:",
  "Accueil": "Home",
  "Explorer": "Explore",
  "Favoris": "Favorites",
@@ -165,140 +168,6 @@ const EN = {
  "Compte, puis « Mes achats » : chaque étape y est affichée. Confirmez la réception à la fin.": "Account, then “My purchases”: every step is shown there. Confirm receipt at the end.",
  "SokoLink · version de démonstration 1.0.0": "SokoLink · demo version 1.0.0"
 };
-const SW = {
- "Accueil": "Mwanzo",
- "Explorer": "Gundua",
- "Favoris": "Vipendwa",
- "Compte": "Akaunti",
- "Messages": "Ujumbe",
- "Créer un compte": "Fungua akaunti",
- "Se connecter": "Ingia",
- "Continuer": "Endelea",
- "Nom complet": "Jina kamili",
- "Téléphone": "Simu",
- "Mot de passe": "Nenosiri",
- "Acheteur": "Mnunuzi",
- "Vendeur": "Muuzaji",
- "Nom de la boutique": "Jina la duka",
- "Rechercher un pays...": "Tafuta nchi...",
- "Rechercher un produit, une boutique...": "Tafuta bidhaa au duka...",
- "Livraison": "Usafirishaji",
- "Ajouter au panier": "Weka kikapuni",
- "Accepter": "Kubali",
- "Refuser": "Kataa",
- "Catégories": "Aina",
- "Produits populaires": "Bidhaa maarufu",
- "Explorer les produits": "Gundua bidhaa",
- "Mon compte": "Akaunti yangu",
- "Commandes reçues": "Maagizo yaliyopokelewa",
- "Tableau de bord": "Dashibodi",
- "Ajouter un produit": "Ongeza bidhaa",
- "Mes achats": "Manunuzi yangu",
- "Mon panier": "Kikapu changu",
- "Déconnexion": "Toka",
- "Paramètres du compte": "Mipangilio ya akaunti",
- "Pays": "Nchi",
- "Adresse de livraison": "Anwani ya kufikishiwa",
- "Ville": "Mji",
- "Ma boutique": "Duka langu",
- "Aide et contact": "Msaada na mawasiliano",
- "Nom du produit": "Jina la bidhaa",
- "Catégorie": "Aina",
- "Retirer": "Ondoa",
- "Votre panier est vide.": "Kikapu chako ni tupu.",
- "Passer la commande": "Agiza",
- "Confirmer la commande": "Thibitisha agizo",
- "J'ai reçu ma commande": "Nimepokea agizo langu",
- "Signaler un problème": "Ripoti tatizo",
- "‹  Retour": "‹  Rudi",
- "‹ Retour": "‹ Rudi",
- "Modifier": "Hariri",
- "Supprimer": "Futa",
- "Contacter le vendeur": "Wasiliana na muuzaji",
- "Envoyer": "Tuma",
- "Votre message": "Ujumbe wako",
- "Aucun message.": "Hakuna ujumbe.",
- "Donner un avis": "Toa maoni",
- "Signaler le vendeur": "Ripoti muuzaji",
- "Changer la photo": "Badilisha picha",
- "Fermer": "Funga",
- "À traiter": "Za kushughulikia",
- "En cours": "Zinaendelea",
- "Toutes": "Zote",
- "Email": "Barua pepe",
- "Pays sélectionné :": "Nchi iliyochaguliwa:",
- "J'accepte les": "Nakubali",
- "conditions d'utilisation": "masharti ya matumizi",
- "et la": "na",
- "politique de confidentialité": "sera ya faragha",
- "Conditions d'utilisation": "Masharti ya matumizi",
- "Confidentialité": "Faragha",
- "Province de la boutique": "Mkoa wa duka",
- "Ville / région de la boutique": "Mji / eneo la duka",
- "Description de la boutique": "Maelezo ya duka",
- "Type de document": "Aina ya hati",
- "Ajouter": "Ongeza",
- "Ajouter +": "Ongeza +",
- "Bonjour": "Habari",
- "Boutique :": "Duka:",
- "Adresse :": "Anwani:",
- "Statut :": "Hali:",
- "Profil :": "Wasifu:",
- "Marché :": "Soko:",
- "Marché actuel :": "Soko la sasa:",
- "🚚 Livraison non proposée": "🚚 Hakuna usafirishaji",
- "Livraison estimée": "Muda wa kufikisha",
- "Proposer ces frais": "Pendekeza gharama hizi",
- "Nom du destinataire": "Jina la mpokeaji",
- "Adresse (rue, quartier)": "Anwani (mtaa, eneo)",
- "Vérification des documents": "Uhakiki wa hati",
- "Langue": "Lugha",
- "Comment acheter ?": "Jinsi ya kununua?",
- "Comment vendre ?": "Jinsi ya kuuza?",
- "Suivre un achat": "Fuatilia ununuzi",
- "Produits publiés": "Bidhaa zilizochapishwa",
- "Vues produits": "Maoni ya bidhaa",
- "Statistiques par produit": "Takwimu za kila bidhaa",
- "Espace vendeur": "Eneo la muuzaji",
- "Description": "Maelezo",
- "Livraison proposée": "Usafirishaji unapatikana",
- "Zone de livraison": "Eneo la usafirishaji",
- "Délai": "Muda",
- "Retrait en boutique": "Chukua dukani",
- "Notifications": "Arifa",
- "Tout marquer comme lu": "Weka zote zimesomwa",
- "Récapitulatif de la commande": "Muhtasari wa agizo",
- "Articles": "Bidhaa",
- "Total :": "Jumla:",
- "Numéro de commande": "Namba ya agizo",
- "Commande": "Agizo",
- "Indisponible": "Haipatikani",
- "✕ Commande annulée": "✕ Agizo limeghairiwa",
- "Frais de livraison :": "Gharama ya usafirishaji:",
- "Confirmez votre email": "Thibitisha barua pepe yako",
- "Code": "Msimbo",
- "Renvoyer le code": "Tuma msimbo tena",
- "Ajouter aux favoris": "Weka kwenye vipendwa",
- "Retirer des favoris": "Ondoa kwenye vipendwa",
- "🏪 Retrait en boutique possible": "🏪 Unaweza kuchukua dukani",
- "🏪 Retrait en boutique non proposé": "🏪 Huwezi kuchukua dukani",
- "Livraison offerte": "Usafirishaji bure",
- "Même ville": "Mji huo huo",
- "Toute la région": "Mkoa mzima",
- "Tout le pays": "Nchi nzima",
- "📍 Mettre à jour ma position": "📍 Sasisha mahali nilipo",
- "📍 Activer ma position": "📍 Washa mahali nilipo",
- "Recherche…": "Inatafuta…",
- "Placer le repère à la main": "Weka alama kwa mkono",
- "Supprimer ma position": "Futa mahali nilipo",
- "📍 Position de l’acheteur": "📍 Mahali pa mnunuzi",
- "📍 Position de la boutique": "📍 Mahali pa duka",
- "Choisissez un produit, ajoutez-le au panier, choisissez la livraison ou le retrait, puis confirmez la commande.": "Chagua bidhaa, iweke kikapuni, chagua usafirishaji au kuchukua dukani, kisha thibitisha agizo.",
- "Créez un compte Vendeur, renseignez votre boutique, envoyez vos documents, puis ajoutez vos produits avec leurs frais de livraison.": "Fungua akaunti ya Muuzaji, jaza taarifa za duka, tuma hati zako, kisha ongeza bidhaa zako pamoja na gharama za usafirishaji.",
- "Compte, puis « Mes achats » : chaque étape y est affichée. Confirmez la réception à la fin.": "Akaunti, kisha “Manunuzi yangu”: kila hatua inaonyeshwa hapo. Mwishoni thibitisha kuwa umepokea.",
- "SokoLink · version de démonstration 1.0.0": "SokoLink · toleo la majaribio 1.0.0"
-};
-
 let lang = "fr";
 const listeners = new Set();
 const subscribe = (f) => { listeners.add(f); return () => listeners.delete(f); };
@@ -306,17 +175,52 @@ const apply = (next) => { lang = next; listeners.forEach((f) => f()); };
 AsyncStorage.getItem("sokolink:lang").then((v) => v && apply(v)).catch(() => {});
 
 const useLang = () => useSyncExternalStore(subscribe, () => lang, () => lang);
-const tr = (v, l) => {
-  const dict = l === "en" ? EN : l === "sw" ? SW : null;
-  const found = dict && typeof v === "string" && dict[v.trim()];
-  // Lignes composées, ex. « Frais : 50 000 BIF · Tout le pays · 1 semaine »
-  if (dict && !found && typeof v === "string" && (v.startsWith("Frais : ") || v.includes(" · "))) {
-    const fee = l === "en" ? "Fee: " : "Gharama: ";
-    return v.split(" · ").map((part) => dict[part] || part.replace(/^Frais : /, fee)).join(" · ");
+const norm = (v) => v.replace(/\s+/g, " ").trim();
+const esc = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Phrases avec variables : « … {0} … » devient un motif ; les valeurs sont recopiées telles quelles
+const patterns = (dict) => Object.keys(dict)
+  .filter((k) => /\{\d\}/.test(k) && k.replace(/\{\d\}/g, "").trim().length > 2)
+  .sort((a, b) => b.length - a.length)
+  .map((k) => ({
+    re: new RegExp("^" + k.split(/\{\d\}/).map(esc).join("([\\s\\S]*?)") + "$"),
+    ids: (k.match(/\{\d\}/g) || []),
+    out: dict[k]
+  }));
+const TABLES = { en: { dict: EN, list: patterns(EN) }, sw: { dict: SW, list: patterns(SW) } };
+
+const translate = (v, l) => {
+  const table = TABLES[l];
+  if (!table || typeof v !== "string" || !v.trim()) return v;
+  const key = norm(v);
+  let found = table.dict[key];
+  if (!found) {
+    for (const p of table.list) {
+      const m = key.match(p.re);
+      if (m) {
+        found = p.ids.reduce((text, id, i) => text.split(id).join(m[i + 1]), p.out);
+        break;
+      }
+    }
+  }
+  if (!found && key.includes(" · ")) {
+    return v.split(" · ").map((part) => translate(part, l)).join(" · ");
+  }
+  // Libellé suivi d'une valeur, ex. « Frais : 5 000 BIF »
+  const pre = !found && key.match(/^([^:]{2,40} :)( .+)$/);
+  if (pre && table.dict[pre[1]]) {
+    // La valeur n'est traduite que si elle vient de l'application (type de compte, statut)
+    const value = /^(Profil|Statut)/.test(pre[1]) && table.dict[pre[2].trim()];
+    return table.dict[pre[1]] + (value ? " " + value : pre[2]);
   }
   // On garde les espaces autour du texte (ex. « Profil : » suivi d'une valeur)
-  return found ? v.replace(v.trim(), found) : v;
+  return found ? v.match(/^\s*/)[0] + found + v.match(/\s*$/)[0] : v;
 };
+
+export const t = (v) => translate(v, lang);
+const tr = translate;
+
+// Texte saisi par un utilisateur (message, nom, avis) : jamais traduit
+export const Raw = ({ children }) => <RNText>{children}</RNText>;
 
 export function Text({ children, ...props }) {
   const l = useLang();

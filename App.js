@@ -1,3 +1,4 @@
+import { Raw } from "./i18n";
 import "./safeStorage";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { SafeAreaView, View, ScrollView, Pressable, StyleSheet, StatusBar, BackHandler, Keyboard, Platform, Image } from "react-native";
@@ -1560,14 +1561,14 @@ export default function App() {
           </ScrollView>
         )}
 
-        <Text style={[s.title, { marginTop: 14 }]}>{p.name}</Text>
+        <Text style={[s.title, { marginTop: 14 }]}><Raw>{p.name}</Raw></Text>
         <Text style={s.price}>{money(p.price, p.currency)}</Text>
         {!available && <Text style={s.refused}>Ce produit est indisponible pour le moment.</Text>}
-        <Text style={s.detailText}>{p.description || "Aucune description."}</Text>
+        <Text style={s.detailText}><Raw>{p.description || "Aucune description."}</Raw></Text>
         <UserPhoto userId={p.sellerId} mine={p.sellerId === userId} />
         {p.online && p.sellerId !== userId && <ContactSeller userId={userId} sellerId={p.sellerId} shop={p.shop} product={p.name} />}
         {p.online && p.sellerId !== userId && <SellerTrust sellerId={p.sellerId} />}
-        <Text style={s.muted}>Boutique : {p.shop} · {p.province}, {p.country}</Text>
+        <Text style={s.muted}>Boutique : <Raw>{p.shop}</Raw> · {p.province}, {p.country}</Text>
         {p.sellerVerified && <Text style={s.sellerBadge}>✓ Vendeur vérifié</Text>}
 
         <View style={s.deliveryBox}>
@@ -1615,7 +1616,7 @@ export default function App() {
         <MapButton order={o} userId={userId} />
         {mine.map((i) => (
           <Text key={i.id} style={s.orderLine}>
-            • {i.name} × {i.qty} — {i.mode === "delivery" ? "livraison" : "retrait en boutique"}
+            • <Raw>{i.name}</Raw> × {i.qty} — {i.mode === "delivery" ? "livraison" : "retrait en boutique"}
           </Text>
         ))}
         <Text style={s.price}>{totalsLabel(mine)}</Text>
@@ -1768,11 +1769,11 @@ export default function App() {
             </Pressable>
             <Avatar />
             <Text style={s.actionTitle}>{displayName || "Utilisateur"}</Text>
-            <Text style={s.muted}>{email}</Text>
+            <Text style={s.muted}><Raw>{email}</Raw></Text>
             <Text style={s.selected}>Profil : {role}</Text>
             <Text style={s.selected}>Marché : {selectedMarket}</Text>
             {role === "Vendeur" && shop && (
-              <Text style={s.selected}>Boutique : {shop.name}</Text>
+              <Text style={s.selected}>Boutique : <Raw>{shop.name}</Raw></Text>
             )}
             {role === "Vendeur" && (
               <Text
@@ -1852,9 +1853,9 @@ export default function App() {
             <>
               <Text style={s.blockTitle}>Ma boutique</Text>
               <View style={s.orderCard}>
-                <Text style={s.actionTitle}>{shop.name}</Text>
+                <Text style={s.actionTitle}><Raw>{shop.name}</Raw></Text>
                 <Text style={s.muted}>{shop.province} · {shop.country}</Text>
-                {shop.description ? <Text style={s.orderLine}>{shop.description}</Text> : null}
+                {shop.description ? <Text style={s.orderLine}><Raw>{shop.description}</Raw></Text> : null}
                 <Text style={s.statusLine}>
                   {verification.status === "verified"
                     ? "✓ Boutique vérifiée"
@@ -1937,7 +1938,7 @@ export default function App() {
           <Text style={s.blockTitle}>Progression de ma boutique</Text>
           {shop && (
             <View style={s.orderCard}>
-              <Text style={s.actionTitle}>{shop.name}</Text>
+              <Text style={s.actionTitle}><Raw>{shop.name}</Raw></Text>
               <Text style={s.muted}>{shop.province} · {shop.country}</Text>
               <Pressable onPress={editShopFromSettings}>
                 <Text style={s.link2}>Modifier ma boutique</Text>
@@ -1967,7 +1968,7 @@ export default function App() {
           <Text style={s.blockTitle}>Statistiques par produit</Text>
           {myProducts.map((p) => (
             <View key={p.id} style={s.orderCard}>
-              <Text style={s.actionTitle}>{p.name}</Text>
+              <Text style={s.actionTitle}><Raw>{p.name}</Raw></Text>
               <Text style={s.muted}>{p.views || 0} vue(s) · {p.cartAdds || 0} ajout(s) au panier</Text>
               <Text style={s.price}>{money(p.price, p.currency)}</Text>
             </View>
@@ -1993,7 +1994,7 @@ export default function App() {
       return (
         <>
           <Text style={s.blockTitle}>{editingId ? "Modifier le produit" : "Ajouter un produit"}</Text>
-          <Text style={s.muted}>Boutique : {shop.name} · {shop.province}</Text>
+          <Text style={s.muted}>Boutique : <Raw>{shop.name}</Raw> · {shop.province}</Text>
           <View style={{ height: 10 }} />
           <Input label="Nom du produit" value={productName} onChange={setProductName} maxLength={80} />
           <Input label="Quantité en stock" value={productStock} onChange={setProductStock} keyboard="number-pad" maxLength={6} />
@@ -2144,8 +2145,8 @@ export default function App() {
           <Text style={s.blockTitle}>Mon panier</Text>
           {cart.map((p) => (
             <View key={p.id} style={s.orderCard}>
-              <Text style={s.actionTitle}>{p.emoji} {p.name}</Text>
-              <Text style={s.muted}>{p.shop}</Text>
+              <Text style={s.actionTitle}>{p.emoji} <Raw>{p.name}</Raw></Text>
+              <Text style={s.muted}><Raw>{p.shop}</Raw></Text>
               <Text style={s.price}>{money(p.price * p.qty, p.currency)}</Text>
               <View style={s.qtyRow}>
                 <Pressable style={s.qtyButton} onPress={() => changeQty(p.id, -1)}>
@@ -2180,8 +2181,8 @@ export default function App() {
             const mode = modeOf(p);
             return (
               <View key={p.id} style={s.orderCard}>
-                <Text style={s.actionTitle}>{p.name} × {p.qty}</Text>
-                <Text style={s.muted}>{p.shop} · {p.province}</Text>
+                <Text style={s.actionTitle}><Raw>{p.name}</Raw> × {p.qty}</Text>
+                <Text style={s.muted}><Raw>{p.shop}</Raw> · {p.province}</Text>
                 <Text style={s.price}>{money(p.price * p.qty, p.currency)}</Text>
                 <View style={{ flexDirection: "row", marginTop: 6 }}>
                   {a.delivery && (
@@ -2274,7 +2275,7 @@ export default function App() {
                 <MapButton order={o} userId={userId} />
                 {o.items.map((i) => (
                   <Text key={i.id} style={s.orderLine}>
-                    • {i.name} × {i.qty} — {i.mode === "delivery" ? "livraison" : "retrait : " + i.shop + ", " + i.province}
+                    • <Raw>{i.name}</Raw> × {i.qty} — {i.mode === "delivery" ? "livraison" : "retrait : " + i.shop + ", " + i.province}
                   </Text>
                 ))}
                 <Text style={s.price}>Total : {orderTotalLabel(o)}</Text>

@@ -1,4 +1,5 @@
 import { Alert as NativeAlert, Platform } from "react-native";
+import { t } from "./i18n";
 
 // Sur le web : boîtes aux couleurs de SokoLink (à la place de celles du navigateur).
 const el = (tag, style, text) => {
@@ -33,4 +34,10 @@ const webAlert = (title, message, buttons) => {
   document.body.appendChild(overlay);
 };
 
-export const Alert = Platform.OS === "web" ? { alert: webAlert } : NativeAlert;
+const show = Platform.OS === "web" ? webAlert : NativeAlert.alert;
+
+// Titre, message et boutons sont traduits dans la langue choisie
+export const Alert = {
+  alert: (title, message, buttons, options) =>
+    show(t(title), t(message), buttons && buttons.map((b) => ({ ...b, text: t(b.text) })), options)
+};

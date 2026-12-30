@@ -1,3 +1,4 @@
+import { Raw } from "./i18n";
 import React, { useState, useEffect, useCallback } from "react";
 import { View, TouchableOpacity } from "react-native";
 import { Text, TextInput } from "./i18n";
@@ -38,7 +39,7 @@ export function SellerTrust({ sellerId, own }) {
   return (
     <View style={{ marginVertical: 8 }}>
       <Text style={{ fontWeight: "700" }}>{average ? `⭐ ${average} / 5 (${reviews.length} avis)` : "Aucun avis pour ce vendeur."}</Text>
-      {reviews.filter((r) => r.comment).slice(0, 3).map((r) => <Text key={r.id}>{"★".repeat(r.stars)} {r.comment}</Text>)}
+      {reviews.filter((r) => r.comment).slice(0, 3).map((r) => <Text key={r.id}>{"★".repeat(r.stars)} <Raw>{r.comment}</Raw></Text>)}
       {!own && (
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
           <TouchableOpacity onPress={() => open("rate")}><Text style={link}>Donner un avis</Text></TouchableOpacity>
@@ -73,7 +74,7 @@ export function AdminReports() {
     <View style={{ marginVertical: 12 }}>
       <Text style={{ fontSize: 18, fontWeight: "700" }}>Signalements</Text>
       {!list ? <Text>Indisponibles.</Text> : !list.length ? <Text>Aucun signalement.</Text> : list.map((r) => (
-        <Text key={r.id} style={{ paddingVertical: 8 }}>{r.shop_name} : {r.reason} (par {r.reporter_name})</Text>
+        <Text key={r.id} style={{ paddingVertical: 8 }}><Raw>{r.shop_name}</Raw> : <Raw>{r.reason}</Raw> (par <Raw>{r.reporter_name}</Raw>)</Text>
       ))}
     </View>
   );
