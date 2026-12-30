@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { View, Text, TextInput, TouchableOpacity, Modal, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { View, TouchableOpacity, Modal, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { Text, TextInput } from "./i18n";
 import { supabase } from "./supabase";
 
 const green = { backgroundColor: "#087a45", borderRadius: 10, padding: 12, alignItems: "center", marginVertical: 6 };

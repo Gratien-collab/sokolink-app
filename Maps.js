@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, TouchableOpacity, Linking, Platform } from "react-native";
+import { View, TouchableOpacity, Linking, Platform } from "react-native";
+import { Text } from "./i18n";
 import * as Location from "expo-location";
 import { supabase } from "./supabase";
 import { Alert } from "./alert";

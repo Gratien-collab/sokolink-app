@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { View, Text, TextInput, TouchableOpacity } from "react-native";
+import { View, TouchableOpacity } from "react-native";
+import { Text, TextInput } from "./i18n";
 import { supabase } from "./supabase";
 
 const input = { borderWidth: 1, borderColor: "#ccc", borderRadius: 10, padding: 10, marginVertical: 6 };

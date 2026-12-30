@@ -1,7 +1,8 @@
 import { UnreadBadge } from "./Chat";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { View, Text, TextInput, ScrollView, Pressable, Image } from "react-native";
+import { View, ScrollView, Pressable, Image } from "react-native";
+import { Text, TextInput } from "./i18n";
 import {
   money,
   totalsLabel,

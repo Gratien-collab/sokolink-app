@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
-import { Modal, View, Text, TouchableOpacity, Platform } from "react-native";
+import { Modal, View, TouchableOpacity, Platform } from "react-native";
+import { Text } from "./i18n";
 
 // Carte Leaflet : on touche la carte ou on déplace le repère
 const html = (lat, lng) => `<!DOCTYPE html><html><head>

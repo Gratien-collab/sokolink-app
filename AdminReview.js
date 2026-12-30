@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Modal, View, Text, ScrollView, Image, TouchableOpacity, SafeAreaView } from "react-native";
+import { Modal, View, ScrollView, Image, TouchableOpacity, SafeAreaView } from "react-native";
+import { Text } from "./i18n";
 import { supabase } from "./supabase";
 import { Alert } from "./alert";
 

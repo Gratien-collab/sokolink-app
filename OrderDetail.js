@@ -1,5 +1,6 @@
 import React from "react";
-import { Modal, View, Text, ScrollView, TouchableOpacity } from "react-native";
+import { Modal, View, ScrollView, TouchableOpacity } from "react-native";
+import { Text } from "./i18n";
 
 const Button = ({ title, onPress, color = "#087a45" }) => (
   <TouchableOpacity onPress={onPress} style={{ backgroundColor: color, padding: 12, borderRadius: 12, marginTop: 10 }}>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Image, TouchableOpacity, Platform, Modal } from "react-native";
+import { View, Image, TouchableOpacity, Platform, Modal } from "react-native";
+import { Text } from "./i18n";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "./supabase";
 import { Alert } from "./alert";
