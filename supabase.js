@@ -18,6 +18,7 @@ AppState.addEventListener("change", (state) => {
 export const authMessage = (error) => {
   const m = String((error && error.message) || "").toLowerCase();
   if (m.includes("already registered")) return "Un compte existe déjà avec cet email. Connectez-vous.";
+  if (m.includes("banned")) return "Ce compte est suspendu. Écrivez à sokolink.contact@gmail.com.";
   if (m.includes("invalid login")) return "Email ou mot de passe incorrect.";
   if (m.includes("not confirmed")) return "Confirmez d'abord votre adresse email.";
   if (m.includes("network") || m.includes("fetch")) return "Pas de connexion. Vérifiez votre internet et réessayez.";

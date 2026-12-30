@@ -508,6 +508,12 @@ export default function App() {
         Alert.alert("SokoLink", authMessage(error));
         return;
       }
+      // Supabase ne renvoie aucune identité quand l'email a déjà un compte : aucun code n'est envoyé
+      if (data.user && data.user.identities && data.user.identities.length === 0) {
+        Alert.alert("SokoLink", "Un compte existe déjà avec cet email : aucun code n'est envoyé. Connectez-vous. Si votre compte est suspendu, écrivez à sokolink.contact@gmail.com.");
+        setAuthMode("login");
+        return;
+      }
       setPassword("");
       if (!data.session) {
         setCodeEmail(mail);
