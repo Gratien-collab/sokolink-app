@@ -38,7 +38,7 @@ function Thread({ other, title, draft, onClose }) {
   const { list, error, load } = useMessages(userId);
   const [text, setText] = useState(draft || "");
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState("");
   // Marque comme lus les messages reçus dans cette conversation
   const pending = list.some((m) => m.sender_id === other && m.recipient_id === userId && m.read_at === null);
   useEffect(() => {
@@ -54,14 +54,24 @@ function Thread({ other, title, draft, onClose }) {
     const r = blocked
       ? await supabase.from("blocks").delete().eq("blocker_id", userId).eq("blocked_id", other)
       : await supabase.from("blocks").insert({ blocker_id: userId, blocked_id: other });
-    if (!r.error) { setBlocked(!blocked); setFailed(false); }
+    if (!r.error) { setBlocked(!blocked); setFailed(""); }
   };
   const send = async () => {
     if (!text.trim() || busy) return;
+    if (blocked) return setFailed("Message non envoyé : vous avez bloqué cette personne. Débloquez-la pour lui écrire.");
+    if (!userId) return setFailed("Message non envoyé : connectez-vous à votre compte.");
     setBusy(true);
     const r = await supabase.from("messages").insert({ sender_id: userId, recipient_id: other, body: text.trim() });
     setBusy(false);
-    setFailed(!!r.error);
+    let why = "";
+    if (r.error) {
+      const b = await supabase.rpc("is_blocked", { p_other: other });
+      if (b.data) why = "Message non envoyé : cette personne ne reçoit pas vos messages (vous êtes bloqué).";
+      else if (/fetch|network/i.test(r.error.message)) why = "Message non envoyé : pas de connexion Internet. Réessayez.";
+      else if (r.error.code === "42501") why = "Message non envoyé : la boutique de ce vendeur n'est pas active.";
+      else why = "Message non envoyé : erreur du serveur. Réessayez plus tard.";
+    }
+    setFailed(why);
     if (!r.error) { setText(""); load(); }
   };
   const thread = list.filter((m) => m.sender_id === other || m.recipient_id === other).reverse();
@@ -79,7 +89,7 @@ function Thread({ other, title, draft, onClose }) {
             </View>
           ))}
         </ScrollView>
-        {(error || failed) && <Text style={{ color: "#b00020" }}>Envoi ou chargement impossible. Votre texte est gardé, réessayez.</Text>}
+        {!!(failed || error) && <Text style={{ color: "#b00020" }}>{failed || "Impossible de charger les messages. Vérifiez votre connexion."}</Text>}
         <TextInput value={text} onChangeText={setText} multiline maxLength={1000} placeholder="Votre message" style={{ borderWidth: 1, borderColor: "#ccc", borderRadius: 10, padding: 10, maxHeight: 100 }} />
         <TouchableOpacity onPress={send} style={green}><Text style={white}>{busy ? "Envoi…" : "Envoyer"}</Text></TouchableOpacity>
       </KeyboardAvoidingView>

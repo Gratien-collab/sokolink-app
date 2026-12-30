@@ -42,8 +42,8 @@ import { Alert } from "./alert";
 import { syncShop, sendDocs, accountStatus, loadProducts, saveProduct, setAvailability, removeProduct } from "./backend";
 import { loadOrders, placeOrder, sellerUpdate, proposeFee, acceptFee, cancelOrder, receiveOrder } from "./backend";
 import { loadNotifications, readNotifications } from "./backend";
-import AdminReview from "./AdminReview";
-import { SellerTrust, AdminReports } from "./Trust";
+import AdminPanel from "./AdminPanel";
+import { SellerTrust } from "./Trust";
 import { initPush, removePush } from "./Push";
 import { LanguagePicker } from "./i18n";
 import { ContactSeller, Inbox } from "./Chat";
@@ -1797,6 +1797,7 @@ export default function App() {
               <Btn icon="📦" title="Mes achats" onPress={() => goTab("Commandes")} />
             </>
           )}
+          {isAdmin && <AdminPanel />}
           <Btn title="Déconnexion" color="#777" onPress={logout} />
         </>
       );
@@ -1863,6 +1864,9 @@ export default function App() {
             </>
           )}
 
+          <Text style={s.blockTitle}>Langue</Text>
+          <LanguagePicker />
+
           <Text style={s.blockTitle}>Aide et contact</Text>
           <View style={s.orderCard}>
             <Text style={s.faqTitle}>Comment acheter ?</Text>
@@ -1877,7 +1881,7 @@ export default function App() {
             <Text style={s.orderLine}>Compte, puis « Mes achats » : chaque étape y est affichée. Confirmez la réception à la fin.</Text>
             <Text style={s.faqTitle}>Nous contacter</Text>
             <Text style={s.orderLine}>
-              Le service client sera disponible avec la version connectée de SokoLink.
+              sokolink.contact@gmail.com
             </Text>
           </View>
           <View style={s.legalLinks}>
@@ -2332,10 +2336,6 @@ export default function App() {
     <SafeAreaView style={s.safe}>
       <StatusBar barStyle="light-content" translucent />
 
-      {isAdmin && screen === "marketplace" && tab === "Compte" && <AdminReview />}
-      {isAdmin && screen === "marketplace" && tab === "Compte" && <AdminReports />}
-      {screen === "marketplace" && tab === "Compte" && <Btn title="Voir les conditions d'utilisation" color={DARK} onPress={() => openLegal("terms", "marketplace")} />}
-      {screen === "marketplace" && tab === "Compte" && <LanguagePicker />}
 
       <ScrollView
         ref={scrollRef}
