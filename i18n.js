@@ -105,6 +105,7 @@ const EN = {
  "Description de la boutique": "Shop description",
  "Type de document": "Document type",
  "Ajouter": "Add",
+ "Ajouter +": "Add +",
  "Bonjour": "Hello",
  "Boutique :": "Shop:",
  "Adresse :": "Address:",
@@ -143,7 +144,26 @@ const EN = {
  "Frais de livraison :": "Delivery fee:",
  "Confirmez votre email": "Confirm your email",
  "Code": "Code",
- "Renvoyer le code": "Resend code"
+ "Renvoyer le code": "Resend code",
+ "Ajouter aux favoris": "Add to favorites",
+ "Retirer des favoris": "Remove from favorites",
+ "🏪 Retrait en boutique possible": "🏪 Pickup at shop available",
+ "🏪 Retrait en boutique non proposé": "🏪 No pickup at shop",
+ "Livraison offerte": "Free delivery",
+ "Même ville": "Same city",
+ "Toute la région": "Whole region",
+ "Tout le pays": "Whole country",
+ "📍 Mettre à jour ma position": "📍 Update my location",
+ "📍 Activer ma position": "📍 Turn on my location",
+ "Recherche…": "Searching…",
+ "Placer le repère à la main": "Place the pin manually",
+ "Supprimer ma position": "Delete my location",
+ "📍 Position de l’acheteur": "📍 Buyer's location",
+ "📍 Position de la boutique": "📍 Shop location",
+ "Choisissez un produit, ajoutez-le au panier, choisissez la livraison ou le retrait, puis confirmez la commande.": "Choose a product, add it to the cart, choose delivery or pickup, then confirm the order.",
+ "Créez un compte Vendeur, renseignez votre boutique, envoyez vos documents, puis ajoutez vos produits avec leurs frais de livraison.": "Create a Seller account, fill in your shop, send your documents, then add your products with their delivery fees.",
+ "Compte, puis « Mes achats » : chaque étape y est affichée. Confirmez la réception à la fin.": "Account, then “My purchases”: every step is shown there. Confirm receipt at the end.",
+ "SokoLink · version de démonstration 1.0.0": "SokoLink · demo version 1.0.0"
 };
 const SW = {
  "Accueil": "Mwanzo",
@@ -218,6 +238,7 @@ const SW = {
  "Description de la boutique": "Maelezo ya duka",
  "Type de document": "Aina ya hati",
  "Ajouter": "Ongeza",
+ "Ajouter +": "Ongeza +",
  "Bonjour": "Habari",
  "Boutique :": "Duka:",
  "Adresse :": "Anwani:",
@@ -256,7 +277,26 @@ const SW = {
  "Frais de livraison :": "Gharama ya usafirishaji:",
  "Confirmez votre email": "Thibitisha barua pepe yako",
  "Code": "Msimbo",
- "Renvoyer le code": "Tuma msimbo tena"
+ "Renvoyer le code": "Tuma msimbo tena",
+ "Ajouter aux favoris": "Weka kwenye vipendwa",
+ "Retirer des favoris": "Ondoa kwenye vipendwa",
+ "🏪 Retrait en boutique possible": "🏪 Unaweza kuchukua dukani",
+ "🏪 Retrait en boutique non proposé": "🏪 Huwezi kuchukua dukani",
+ "Livraison offerte": "Usafirishaji bure",
+ "Même ville": "Mji huo huo",
+ "Toute la région": "Mkoa mzima",
+ "Tout le pays": "Nchi nzima",
+ "📍 Mettre à jour ma position": "📍 Sasisha mahali nilipo",
+ "📍 Activer ma position": "📍 Washa mahali nilipo",
+ "Recherche…": "Inatafuta…",
+ "Placer le repère à la main": "Weka alama kwa mkono",
+ "Supprimer ma position": "Futa mahali nilipo",
+ "📍 Position de l’acheteur": "📍 Mahali pa mnunuzi",
+ "📍 Position de la boutique": "📍 Mahali pa duka",
+ "Choisissez un produit, ajoutez-le au panier, choisissez la livraison ou le retrait, puis confirmez la commande.": "Chagua bidhaa, iweke kikapuni, chagua usafirishaji au kuchukua dukani, kisha thibitisha agizo.",
+ "Créez un compte Vendeur, renseignez votre boutique, envoyez vos documents, puis ajoutez vos produits avec leurs frais de livraison.": "Fungua akaunti ya Muuzaji, jaza taarifa za duka, tuma hati zako, kisha ongeza bidhaa zako pamoja na gharama za usafirishaji.",
+ "Compte, puis « Mes achats » : chaque étape y est affichée. Confirmez la réception à la fin.": "Akaunti, kisha “Manunuzi yangu”: kila hatua inaonyeshwa hapo. Mwishoni thibitisha kuwa umepokea.",
+ "SokoLink · version de démonstration 1.0.0": "SokoLink · toleo la majaribio 1.0.0"
 };
 
 let lang = "fr";
@@ -269,6 +309,11 @@ const useLang = () => useSyncExternalStore(subscribe, () => lang, () => lang);
 const tr = (v, l) => {
   const dict = l === "en" ? EN : l === "sw" ? SW : null;
   const found = dict && typeof v === "string" && dict[v.trim()];
+  // Lignes composées, ex. « Frais : 50 000 BIF · Tout le pays · 1 semaine »
+  if (dict && !found && typeof v === "string" && (v.startsWith("Frais : ") || v.includes(" · "))) {
+    const fee = l === "en" ? "Fee: " : "Gharama: ";
+    return v.split(" · ").map((part) => dict[part] || part.replace(/^Frais : /, fee)).join(" · ");
+  }
   // On garde les espaces autour du texte (ex. « Profil : » suivi d'une valeur)
   return found ? v.replace(v.trim(), found) : v;
 };
