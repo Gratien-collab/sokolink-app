@@ -45,7 +45,6 @@ import { loadNotifications, readNotifications } from "./backend";
 import AdminReview from "./AdminReview";
 import { SellerTrust, AdminReports } from "./Trust";
 import { initPush, removePush } from "./Push";
-import Terms from "./Terms";
 import { LanguagePicker } from "./i18n";
 import { ContactSeller, Inbox } from "./Chat";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -1183,6 +1182,8 @@ export default function App() {
           "Commandes : le vendeur fixe ses frais de livraison par produit. Toute modification de ces frais demande l'accord de l'acheteur.",
           "Paiement : à la livraison, ou au retrait en boutique.",
           "Réception : l'acheteur confirme la réception de sa commande et peut signaler un problème.",
+          "Produits interdits : armes et munitions, drogues, médicaments, contrefaçons, objets volés, animaux ou produits d'espèces protégées, contenus sexuels, faux documents et tout produit interdit par la loi de votre pays.",
+          "Comportement : pas d'arnaque, d'insulte, de menace ni de harcèlement. Vous pouvez bloquer une personne ou signaler un vendeur. SokoLink peut suspendre un compte qui ne respecte pas ces règles.",
           "Les règles de responsabilité et de litige seront précisées dans la version officielle."
         ]
       : [
@@ -1191,7 +1192,8 @@ export default function App() {
           "Utilisation : fonctionnement du compte, commandes, livraison et vérification des vendeurs.",
           "Les documents des vendeurs ne doivent être visibles que par l'équipe chargée de la vérification.",
           "Droits : consulter, corriger ou supprimer ses données.",
-          "Contact : à renseigner dans la version officielle."
+          "Messages : visibles par les personnes de la conversation et conservés sur nos serveurs. Les notifications passent par les services d'Expo et de Google.",
+          "Contact : sokolink.contact@gmail.com"
         ];
     return (
       <>
@@ -1323,9 +1325,7 @@ export default function App() {
             </Pressable>
           )}
 
-          {signup && <Text style={s.muted}>En continuant, vous acceptez les conditions ci-dessous.</Text>}
           <Btn title={authWait ? "Connexion en cours…" : "Continuer"} onPress={continueAuth} />
-          {signup && <Terms />}
           <LanguagePicker />
           <Pressable
             onPress={() => {
@@ -2334,7 +2334,7 @@ export default function App() {
 
       {isAdmin && screen === "marketplace" && tab === "Compte" && <AdminReview />}
       {isAdmin && screen === "marketplace" && tab === "Compte" && <AdminReports />}
-      {screen === "marketplace" && tab === "Compte" && <Terms />}
+      {screen === "marketplace" && tab === "Compte" && <Btn title="Voir les conditions d'utilisation" color={DARK} onPress={() => openLegal("terms", "marketplace")} />}
       {screen === "marketplace" && tab === "Compte" && <LanguagePicker />}
 
       <ScrollView
