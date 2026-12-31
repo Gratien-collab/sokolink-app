@@ -600,7 +600,7 @@ const translate = (v, l) => {
       }
     }
   }
-  if (!found && key.includes(" · ")) {
+  if (!found && v.includes(" · ")) {
     return v.split(" · ").map((part) => translate(part, l)).join(" · ");
   }
   // Libellé suivi d'une valeur, ex. « Frais : 5 000 BIF »
